@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profiles Dashboard - SimuPoll AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .persona-card {
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.95);
+        }
+        
+        .persona-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .filter-button.active {
+            background: #4f46e5;
+            color: white;
+        }
+        
+        .breadcrumb {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .breadcrumb a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+        }
+        
+        .breadcrumb a:hover {
+            color: white;
+        }
+        
+        /* Purchase Intent Badge Styles - Consistent Brand Colors */
+        .intent-badge-low {
+            background-color: #fef2f2;
+            color: #EF4444;
+            border: 1px solid #fecaca;
+        }
+        
+        .intent-badge-medium {
+            background-color: #fffbeb;
+            color: #F59E0B;
+            border: 1px solid #fed7aa;
+        }
+        
+        .intent-badge-high {
+            background-color: #f0fdf4;
+            color: #10B981;
+            border: 1px solid #bbf7d0;
+        }
+        
+        /* Brand Colors */
+        .btn-primary {
+            background-color: #4f46e5;
+            border-color: #4f46e5;
+        }
+        
+        .btn-primary:hover {
+            background-color: #4338ca;
+            border-color: #4338ca;
+        }
+        
+        .btn-secondary {
+            background-color: #6b7280;
+            border-color: #6b7280;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #4b5563;
+            border-color: #4b5563;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .filters-container {
+                flex-direction: column;
+            }
+            
+            .glass-effect {
+                backdrop-filter: blur(5px);
+            }
+            
+            h1 {
+                font-size: 1.875rem !important;
+            }
+            
+            .profiles-grid {
+                grid-template-columns: 1fr !important;
+            }
+        }
+        
+        /* Animation and Transitions */
+        .smooth-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Header with breadcrumb and study info -->
+            <div class="mb-8">
+                <nav class="breadcrumb text-sm mb-4">
+                    <a href="javascript:window.close()" class="hover:underline">← Back to Study Results</a>
+                </nav>
+                
+                <div class="glass-effect rounded-2xl p-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
+                        <div>
+                            <h1 class="text-3xl font-bold text-white mb-2">Profiles Dashboard</h1>
+                            <p class="text-white/80" id="study-info">Loading study information...</p>
+                        </div>
+                        <div class="flex items-center space-x-4 mt-4 md:mt-0">
+                            <div class="bg-white/20 px-4 py-2 rounded-lg">
+                                <span class="text-white/90 text-sm font-medium" id="profile-count">0 Profiles</span>
+                            </div>
+                            <button onclick="exportDashboardData()" class="btn-secondary text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:shadow-md">
+                                Export Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters Section -->
+            <div class="glass-effect rounded-2xl p-6 mb-8">
+                <h2 class="text-xl font-bold text-white mb-4">🔍 Filters</h2>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    
+                    <!-- Age Filter -->
+                    <div>
+                        <label class="block text-white/90 text-sm font-medium mb-2">Age Range</label>
+                        <select id="age-filter" class="w-full px-3 py-2 bg-white/90 border border-gray-300 rounded-lg text-sm">
+                            <option value="">All Ages</option>
+                            <option value="18-30">18-30</option>
+                            <option value="31-45">31-45</option>
+                            <option value="46-60">46-60</option>
+                            <option value="60+">60+</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Gender Filter -->
+                    <div>
+                        <label class="block text-white/90 text-sm font-medium mb-2">Gender</label>
+                        <select id="gender-filter" class="w-full px-3 py-2 bg-white/90 border border-gray-300 rounded-lg text-sm">
+                            <option value="">All Genders</option>
+                            <option value="M">Male</option>
+                            <option value="F">Female</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Region Filter -->
+                    <div>
+                        <label class="block text-white/90 text-sm font-medium mb-2">Region</label>
+                        <select id="region-filter" class="w-full px-3 py-2 bg-white/90 border border-gray-300 rounded-lg text-sm">
+                            <option value="">All Regions</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Rating Filter -->
+                    <div>
+                        <label class="block text-white/90 text-sm font-medium mb-2">Rating Range</label>
+                        <select id="rating-filter" class="w-full px-3 py-2 bg-white/90 border border-gray-300 rounded-lg text-sm">
+                            <option value="">All Ratings</option>
+                            <option value="1-2">1-2 (Critical)</option>
+                            <option value="3">3 (Neutral)</option>
+                            <option value="4-5">4-5 (Positive)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="flex justify-between items-center mt-4">
+                    <button onclick="clearFilters()" class="text-white/80 hover:text-white text-sm underline">
+                        Clear All Filters
+                    </button>
+                    <span class="text-white/80 text-sm" id="filtered-count">Showing all profiles</span>
+                </div>
+            </div>
+
+            <!-- Summary Statistics -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-2xl p-6 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Avg Rating</p>
+                            <p class="text-2xl font-bold text-gray-900" id="avg-rating">-</p>
+                        </div>
+                        <div class="bg-blue-100 p-3 rounded-full">
+                            <span class="text-2xl">⭐</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl p-6 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Most Common Age</p>
+                            <p class="text-2xl font-bold text-gray-900" id="common-age">-</p>
+                        </div>
+                        <div class="bg-green-100 p-3 rounded-full">
+                            <span class="text-2xl">👥</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl p-6 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Top Region</p>
+                            <p class="text-2xl font-bold text-gray-900" id="top-region">-</p>
+                        </div>
+                        <div class="bg-purple-100 p-3 rounded-full">
+                            <span class="text-2xl">📍</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl p-6 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Positive Rate</p>
+                            <p class="text-2xl font-bold text-gray-900" id="positive-rate">-</p>
+                        </div>
+                        <div class="bg-orange-100 p-3 rounded-full">
+                            <span class="text-2xl">👍</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profiles Grid -->
+            <div class="bg-white rounded-2xl p-6 shadow-lg">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold text-gray-900">Individual Profiles</h2>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm text-gray-600">Sort by:</span>
+                        <select id="sort-select" class="px-3 py-1 border border-gray-300 rounded text-sm">
+                            <option value="id">Profile ID</option>
+                            <option value="rating">Rating</option>
+                            <option value="age">Age</option>
+                            <option value="region">Region</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div id="profiles-grid" class="profiles-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 fade-in">
+                    <!-- Loading skeleton for profile cards -->
+                    <div id="profiles-skeleton" class="contents">
+                        <div class="animate-pulse bg-white rounded-xl p-6 shadow-lg border">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <div class="h-5 bg-gray-300 rounded w-20 mb-2"></div>
+                                    <div class="h-4 bg-gray-300 rounded w-32"></div>
+                                </div>
+                                <div class="h-8 bg-gray-300 rounded w-16"></div>
+                            </div>
+                            <div class="space-y-2 mb-4">
+                                <div class="flex justify-between">
+                                    <div class="h-4 bg-gray-300 rounded w-16"></div>
+                                    <div class="h-4 bg-gray-300 rounded w-20"></div>
+                                </div>
+                                <div class="flex justify-between">
+                                    <div class="h-4 bg-gray-300 rounded w-16"></div>
+                                    <div class="h-4 bg-gray-300 rounded w-20"></div>
+                                </div>
+                                <div class="flex justify-between">
+                                    <div class="h-4 bg-gray-300 rounded w-16"></div>
+                                    <div class="h-4 bg-gray-300 rounded w-20"></div>
+                                </div>
+                            </div>
+                            <div class="border-t pt-4">
+                                <div class="h-4 bg-gray-300 rounded w-full mb-2"></div>
+                                <div class="h-4 bg-gray-300 rounded w-3/4"></div>
+                            </div>
+                        </div>
+                        <div class="animate-pulse bg-white rounded-xl p-6 shadow-lg border">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <div class="h-5 bg-gray-300 rounded w-20 mb-2"></div>
+                                    <div class="h-4 bg-gray-300 rounded w-32"></div>
+                                </div>
+                                <div class="h-8 bg-gray-300 rounded w-16"></div>
+                            </div>
+                            <div class="space-y-2 mb-4">
+                                <div class="flex justify-between">
+                                    <div class="h-4 bg-gray-300 rounded w-16"></div>
+                                    <div class="h-4 bg-gray-300 rounded w-20"></div>
+                                </div>
+                                <div class="flex justify-between">
+                                    <div class="h-4 bg-gray-300 rounded w-16"></div>
+                                    <div class="h-4 bg-gray-300 rounded w-20"></div>
+                                </div>
+                                <div class="flex justify-between">
+                                    <div class="h-4 bg-gray-300 rounded w-16"></div>
+                                    <div class="h-4 bg-gray-300 rounded w-20"></div>
+                                </div>
+                            </div>
+                            <div class="border-t pt-4">
+                                <div class="h-4 bg-gray-300 rounded w-full mb-2"></div>
+                                <div class="h-4 bg-gray-300 rounded w-3/4"></div>
+                            </div>
+                        </div>
+                        <div class="animate-pulse bg-white rounded-xl p-6 shadow-lg border">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <div class="h-5 bg-gray-300 rounded w-20 mb-2"></div>
+                                    <div class="h-4 bg-gray-300 rounded w-32"></div>
+                                </div>
+                                <div class="h-8 bg-gray-300 rounded w-16"></div>
+                            </div>
+                            <div class="space-y-2 mb-4">
+                                <div class="flex justify-between">
+                                    <div class="h-4 bg-gray-300 rounded w-16"></div>
+                                    <div class="h-4 bg-gray-300 rounded w-20"></div>
+                                </div>
+                                <div class="flex justify-between">
+                                    <div class="h-4 bg-gray-300 rounded w-16"></div>
+                                    <div class="h-4 bg-gray-300 rounded w-20"></div>
+                                </div>
+                                <div class="flex justify-between">
+                                    <div class="h-4 bg-gray-300 rounded w-16"></div>
+                                    <div class="h-4 bg-gray-300 rounded w-20"></div>
+                                </div>
+                            </div>
+                            <div class="border-t pt-4">
+                                <div class="h-4 bg-gray-300 rounded w-full mb-2"></div>
+                                <div class="h-4 bg-gray-300 rounded w-3/4"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="no-profiles" class="hidden text-center py-12">
+                    <div class="text-gray-400 text-lg mb-2">🔍</div>
+                    <p class="text-gray-600">No profiles match your current filters</p>
+                    <button onclick="clearFilters()" class="text-blue-600 hover:text-blue-700 text-sm mt-2 underline">
+                        Clear filters to see all profiles
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let studyData = null;
+        let allProfiles = [];
+        let filteredProfiles = [];
+
+        // Initialize dashboard
+        async function initDashboard() {
+            try {
+                // Get study ID from URL parameters
+                const urlParams = new URLSearchParams(window.location.search);
+                const studyId = urlParams.get('study');
+                
+                if (!studyId) {
+                    throw new Error('Study ID not found in URL');
+                }
+                
+                console.log('🎯 Loading dashboard for study:', studyId);
+                
+                // Load study data from sessionStorage or API
+                const studyDataKey = `study_${studyId}`;
+                const storedData = sessionStorage.getItem(studyDataKey);
+                
+                if (storedData) {
+                    studyData = JSON.parse(storedData);
+                } else {
+                    // Fetch from API if not in sessionStorage
+                    console.log('📡 Study data not in session, fetching from API...');
+                    const response = await fetch(`/api/studies/${studyId}`);
+                    
+                    if (!response.ok) {
+                        if (response.status === 404) {
+                            throw new Error('Study not found. The study may have been deleted or the ID is incorrect.');
+                        }
+                        throw new Error(`Failed to load study data: ${response.status}`);
+                    }
+                    
+                    studyData = await response.json();
+                    
+                    // Store in sessionStorage for future use
+                    sessionStorage.setItem(studyDataKey, JSON.stringify(studyData));
+                    console.log('💾 Study data fetched and cached in session');
+                }
+                console.log('📊 Study data loaded:', studyData);
+                
+                // Update UI with study info
+                updateStudyInfo();
+                
+                // Process profiles data
+                processProfiles();
+                
+                // Setup filters
+                setupFilters();
+                
+                // Initial render
+                renderProfiles();
+                
+            } catch (error) {
+                console.error('❌ Error initializing dashboard:', error);
+                showError(error.message);
+            }
+        }
+        
+        function updateStudyInfo() {
+            const profileCount = studyData.profileCount || 0;
+            const timestamp = new Date(studyData.timestamp).toLocaleString();
+            
+            document.getElementById('study-info').textContent = 
+                `Study created: ${timestamp} | Study ID: ${studyData.studyId}`;
+            document.getElementById('profile-count').textContent = 
+                `${profileCount} Profile${profileCount !== 1 ? 's' : ''}`;
+        }
+        
+        function processProfiles() {
+            if (!studyData.reportData || !studyData.reportData.rawData) {
+                throw new Error('Profile data not available');
+            }
+            
+            allProfiles = studyData.reportData.rawData.map((profile, index) => ({
+                id: profile.respondent_id || `R${String(index + 1).padStart(3, '0')}`,
+                age: profile.demographics?.age || 'Unknown',
+                gender: profile.demographics?.gender || 'Unknown',
+                region: profile.demographics?.region || profile.demographics?.location || 'Unknown',
+                income: profile.demographics?.income_level || profile.demographics?.income || 'Unknown',
+                education: profile.demographics?.education || 'Unknown',
+                rating: profile.ssr_response?.expected_rating || profile.rating || 0,
+                response: profile.ssr_response?.textual_response || profile.textual_response || 'No response available',
+                segment: profile.ssr_response?.segment || 'Unknown'
+            }));
+            
+            filteredProfiles = [...allProfiles];
+            console.log('✅ Processed profiles:', allProfiles.length);
+            
+            // Update summary statistics
+            updateSummaryStats();
+        }
+        
+        function updateSummaryStats() {
+            if (filteredProfiles.length === 0) return;
+            
+            // Average rating
+            const avgRating = filteredProfiles.reduce((sum, p) => sum + parseFloat(p.rating || 0), 0) / filteredProfiles.length;
+            document.getElementById('avg-rating').textContent = avgRating.toFixed(1);
+            
+            // Most common age range
+            const ageRanges = {};
+            filteredProfiles.forEach(p => {
+                const age = parseInt(p.age);
+                let range = 'Unknown';
+                if (age >= 18 && age <= 30) range = '18-30';
+                else if (age >= 31 && age <= 45) range = '31-45';
+                else if (age >= 46 && age <= 60) range = '46-60';
+                else if (age > 60) range = '60+';
+                ageRanges[range] = (ageRanges[range] || 0) + 1;
+            });
+            const commonAge = Object.keys(ageRanges).reduce((a, b) => ageRanges[a] > ageRanges[b] ? a : b, 'Unknown');
+            document.getElementById('common-age').textContent = commonAge;
+            
+            // Top region
+            const regions = {};
+            filteredProfiles.forEach(p => {
+                regions[p.region] = (regions[p.region] || 0) + 1;
+            });
+            const topRegion = Object.keys(regions).reduce((a, b) => regions[a] > regions[b] ? a : b, 'Unknown');
+            document.getElementById('top-region').textContent = topRegion;
+            
+            // Positive rate (rating >= 4)
+            const positiveCount = filteredProfiles.filter(p => parseFloat(p.rating || 0) >= 4).length;
+            const positiveRate = ((positiveCount / filteredProfiles.length) * 100).toFixed(0);
+            document.getElementById('positive-rate').textContent = `${positiveRate}%`;
+        }
+        
+        function setupFilters() {
+            // Populate region filter
+            const regions = [...new Set(allProfiles.map(p => p.region))].sort();
+            const regionFilter = document.getElementById('region-filter');
+            regions.forEach(region => {
+                const option = document.createElement('option');
+                option.value = region;
+                option.textContent = region;
+                regionFilter.appendChild(option);
+            });
+            
+            // Add event listeners to all filters
+            ['age-filter', 'gender-filter', 'region-filter', 'rating-filter'].forEach(filterId => {
+                document.getElementById(filterId).addEventListener('change', applyFilters);
+            });
+            
+            // Add sort listener
+            document.getElementById('sort-select').addEventListener('change', renderProfiles);
+        }
+        
+        function applyFilters() {
+            const ageFilter = document.getElementById('age-filter').value;
+            const genderFilter = document.getElementById('gender-filter').value;
+            const regionFilter = document.getElementById('region-filter').value;
+            const ratingFilter = document.getElementById('rating-filter').value;
+            
+            filteredProfiles = allProfiles.filter(profile => {
+                // Age filter
+                if (ageFilter) {
+                    const age = parseInt(profile.age);
+                    const [minAge, maxAge] = ageFilter === '60+' ? [60, 999] : ageFilter.split('-').map(Number);
+                    if (age < minAge || age > maxAge) return false;
+                }
+                
+                // Gender filter
+                if (genderFilter && profile.gender !== genderFilter) return false;
+                
+                // Region filter
+                if (regionFilter && profile.region !== regionFilter) return false;
+                
+                // Rating filter
+                if (ratingFilter) {
+                    const rating = parseFloat(profile.rating || 0);
+                    if (ratingFilter === '1-2' && (rating < 1 || rating > 2)) return false;
+                    if (ratingFilter === '3' && rating !== 3) return false;
+                    if (ratingFilter === '4-5' && (rating < 4 || rating > 5)) return false;
+                }
+                
+                return true;
+            });
+            
+            // Update filtered count
+            document.getElementById('filtered-count').textContent = 
+                `Showing ${filteredProfiles.length} of ${allProfiles.length} profiles`;
+            
+            // Update stats and render
+            updateSummaryStats();
+            renderProfiles();
+        }
+        
+        function clearFilters() {
+            ['age-filter', 'gender-filter', 'region-filter', 'rating-filter'].forEach(filterId => {
+                document.getElementById(filterId).value = '';
+            });
+            applyFilters();
+        }
+        
+        function renderProfiles() {
+            const container = document.getElementById('profiles-grid');
+            const noProfilesDiv = document.getElementById('no-profiles');
+            const profilesSkeleton = document.getElementById('profiles-skeleton');
+            const sortBy = document.getElementById('sort-select').value;
+            
+            // Hide skeleton loading
+            if (profilesSkeleton) {
+                profilesSkeleton.style.display = 'none';
+            }
+            
+            // Sort profiles
+            const sortedProfiles = [...filteredProfiles].sort((a, b) => {
+                switch (sortBy) {
+                    case 'rating':
+                        return parseFloat(b.rating || 0) - parseFloat(a.rating || 0);
+                    case 'age':
+                        return parseInt(a.age || 0) - parseInt(b.age || 0);
+                    case 'region':
+                        return a.region.localeCompare(b.region);
+                    default:
+                        return a.id.localeCompare(b.id);
+                }
+            });
+            
+            if (sortedProfiles.length === 0) {
+                container.classList.add('hidden');
+                noProfilesDiv.classList.remove('hidden');
+                return;
+            }
+            
+            container.classList.remove('hidden');
+            noProfilesDiv.classList.add('hidden');
+            
+            container.innerHTML = sortedProfiles.map(profile => `
+                <div class="persona-card rounded-xl p-6 shadow-lg border">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="font-bold text-lg text-gray-900">${profile.id}</h3>
+                            <p class="text-sm text-gray-600">${profile.age} years old, ${profile.gender === 'M' ? 'Male' : 'Female'}</p>
+                        </div>
+                        <div class="flex items-center bg-${getRatingColor(profile.rating)}-100 px-2 py-1 rounded-lg">
+                            <span class="text-${getRatingColor(profile.rating)}-800 font-bold text-sm">${profile.rating}</span>
+                            <span class="text-${getRatingColor(profile.rating)}-600 text-xs ml-1">★</span>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Region:</span>
+                            <span class="font-medium">${profile.region}</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Income:</span>
+                            <span class="font-medium">${profile.income}</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Education:</span>
+                            <span class="font-medium">${profile.education}</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Segment:</span>
+                            <span class="font-medium">${profile.segment}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="border-t pt-4">
+                        <p class="text-sm text-gray-700 leading-relaxed mb-4">
+                            "${profile.response}"
+                        </p>
+                        <div class="flex justify-end">
+                            <button 
+                                onclick="viewProfileDetails('${profile.id}')" 
+                                class="btn-primary text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:shadow-md transform hover:-translate-y-0.5"
+                            >
+                                View Details
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function getRatingColor(rating) {
+            const r = parseFloat(rating || 0);
+            if (r >= 4) return 'green';
+            if (r >= 3) return 'yellow';
+            return 'red';
+        }
+        
+        function viewProfileDetails(profileId) {
+            // Get study ID from URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            const studyId = urlParams.get('study');
+            
+            if (!studyId) {
+                alert('Study ID not available');
+                return;
+            }
+            
+            // Navigate to profile details page
+            const profileUrl = `profile-details.html?study=${studyId}&profile=${profileId}`;
+            console.log('👤 Opening profile details:', profileUrl);
+            
+            const newWindow = window.open(
+                profileUrl, 
+                '_blank',
+                'width=1400,height=900,scrollbars=yes,resizable=yes'
+            );
+            
+            if (!newWindow) {
+                alert('Popup blocked. Please allow popups and try again.');
+            }
+        }
+        
+        function exportDashboardData() {
+            const csvContent = [
+                'Profile ID,Age,Gender,Region,Income,Education,Rating,Segment,Response',
+                ...filteredProfiles.map(p => 
+                    `"${p.id}","${p.age}","${p.gender}","${p.region}","${p.income}","${p.education}","${p.rating}","${p.segment}","${p.response.replace(/"/g, '""')}"`
+                )
+            ].join('\n');
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.download = `dashboard_${studyData.studyId}_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+        
+        function showError(message) {
+            document.body.innerHTML = `
+                <div class="min-h-screen flex items-center justify-center">
+                    <div class="bg-white rounded-2xl p-8 shadow-lg max-w-md">
+                        <div class="text-center">
+                            <div class="text-red-500 text-4xl mb-4">⚠️</div>
+                            <h2 class="text-xl font-bold text-gray-900 mb-4">Dashboard Error</h2>
+                            <p class="text-gray-600 mb-6">${message}</p>
+                            <button onclick="window.close()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg">
+                                Close Window
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Initialize when page loads
+        window.addEventListener('load', initDashboard);
+    </script>
+</body>
+</html>

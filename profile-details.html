@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Details - SimuPoll AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .profile-card {
+            background: rgba(255, 255, 255, 0.95);
+            transition: all 0.3s ease;
+        }
+        
+        .profile-card:hover {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .breadcrumb {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .breadcrumb a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+        }
+        
+        .breadcrumb a:hover {
+            color: white;
+        }
+        
+        /* Button Styles - Consistent Brand Colors */
+        .btn-primary {
+            background-color: #4f46e5;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3730a3;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: #6b7280;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #4b5563;
+            transform: translateY(-2px);
+        }
+        
+        /* Animation Classes */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Purchase Intent Badge Styles - Consistent Brand Colors */
+        .intent-badge-low {
+            background-color: #fef2f2;
+            color: #EF4444;
+            border: 1px solid #fecaca;
+        }
+        
+        .intent-badge-medium {
+            background-color: #fffbeb;
+            color: #F59E0B;
+            border: 1px solid #fed7aa;
+        }
+        
+        .intent-badge-high {
+            background-color: #f0fdf4;
+            color: #10B981;
+            border: 1px solid #bbf7d0;
+        }
+        
+        /* Brand Colors */
+        .btn-primary {
+            background-color: #4f46e5;
+            border-color: #4f46e5;
+        }
+        
+        .btn-primary:hover {
+            background-color: #4338ca;
+            border-color: #4338ca;
+        }
+        
+        .btn-secondary {
+            background-color: #6b7280;
+            border-color: #6b7280;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #4b5563;
+            border-color: #4b5563;
+        }
+        
+        /* Collapsible Section */
+        .collapsible-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        
+        .collapsible-content.expanded {
+            max-height: 1000px;
+        }
+        
+        /* Loading Animation */
+        .loading-dots::after {
+            content: '';
+            animation: loading-dots 1.5s infinite;
+        }
+        
+        @keyframes loading-dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+        
+        /* Data Grid Styles */
+        .data-grid {
+            display: grid;
+            grid-template-columns: minmax(150px, 1fr) 2fr;
+            gap: 1rem;
+        }
+        
+        .data-label {
+            font-weight: 600;
+            color: #374151;
+            padding: 0.75rem;
+            background-color: #f9fafb;
+            border-radius: 0.375rem;
+        }
+        
+        .data-value {
+            padding: 0.75rem;
+            background-color: white;
+            border-radius: 0.375rem;
+            border: 1px solid #e5e7eb;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .data-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .profile-grid {
+                grid-template-columns: 1fr !important;
+            }
+            
+            .glass-effect {
+                backdrop-filter: blur(5px);
+            }
+            
+            h1 {
+                font-size: 1.875rem !important;
+            }
+        }
+        
+        /* Animation and Transitions */
+        .smooth-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.4s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen py-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Header with Breadcrumb -->
+            <div class="mb-8">
+                <nav class="breadcrumb text-sm mb-4">
+                    <a href="javascript:goBackToDashboard()" class="hover:underline">← Dashboard</a>
+                    <span class="mx-2">></span>
+                    <span>Profile Details</span>
+                    <span class="mx-2">></span>
+                    <span class="text-white" id="profile-breadcrumb">Loading...</span>
+                </nav>
+                
+                <div class="glass-effect rounded-2xl p-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
+                        <div>
+                            <h1 class="text-3xl font-bold text-white mb-2" id="profile-title">Profile Details</h1>
+                            <p class="text-white/80" id="profile-subtitle">Loading profile information...</p>
+                        </div>
+                        <div class="flex items-center space-x-4 mt-4 md:mt-0">
+                            <button onclick="goBackToDashboard()" class="btn-primary text-white px-6 py-3 rounded-lg font-medium transition-all duration-200 hover:shadow-lg transform hover:-translate-y-0.5">
+                                ← Back to Dashboard
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Demographics Card -->
+            <div class="mb-8">
+                <div class="profile-card rounded-2xl p-6 shadow-lg">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">📊 Demographics</h2>
+                    <div class="profile-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 slide-in">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-600 mb-1">Profile Name</label>
+                                <p class="text-lg font-semibold text-gray-900" id="profile-name">Loading...</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-600 mb-1">Age</label>
+                                <p class="text-lg font-semibold text-gray-900" id="profile-age">Loading...</p>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-600 mb-1">Gender</label>
+                                <p class="text-lg font-semibold text-gray-900" id="profile-gender">Loading...</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-600 mb-1">Education</label>
+                                <p class="text-lg font-semibold text-gray-900" id="profile-education">Loading...</p>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-600 mb-1">Location</label>
+                                <p class="text-lg font-semibold text-gray-900" id="profile-location">Loading...</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-600 mb-1">Income Level</label>
+                                <p class="text-lg font-semibold text-gray-900" id="profile-income">Loading...</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-6 border-t">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">Tone of Voice</label>
+                            <p class="text-lg font-semibold text-gray-900" id="profile-tone">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Persona Summary Card -->
+            <div class="mb-8">
+                <div class="profile-card rounded-2xl p-6 shadow-lg">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">📝 Persona Story</h2>
+                    <div id="persona-story-container">
+                        <div id="persona-loading" class="text-center py-12">
+                            <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mb-4"></div>
+                            <p class="text-gray-600 loading-dots">Generating persona story with AI</p>
+                            <p class="text-gray-500 text-sm mt-2">This may take a few seconds...</p>
+                        </div>
+                        <div id="persona-content" class="hidden">
+                            <div class="bg-gray-50 rounded-lg p-6">
+                                <p class="text-gray-800 leading-relaxed text-lg" id="persona-story-text"></p>
+                            </div>
+                        </div>
+                        <div id="persona-error" class="hidden text-center py-12">
+                            <div class="text-red-500 text-4xl mb-4">⚠️</div>
+                            <p class="text-gray-600 mb-4">Failed to generate persona story</p>
+                            <button onclick="generatePersonaStory()" class="btn-primary text-white px-4 py-2 rounded-lg transition-all duration-200 hover:shadow-md">
+                                Retry Generation
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Purchase Intent and Response Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8 fade-in">
+                
+                <!-- Purchase Intent Card -->
+                <div class="profile-card rounded-2xl p-6 shadow-lg">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">🎯 Purchase Intent</h2>
+                    <div class="text-center">
+                        <div class="mb-4">
+                            <span class="text-6xl font-bold text-indigo-600" id="purchase-score">-</span>
+                            <span class="text-2xl text-gray-500">/5</span>
+                        </div>
+                        <div class="mb-4">
+                            <span class="px-4 py-2 rounded-full text-sm font-medium" id="segment-badge">Loading...</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Response Type: Likert (1-5)</p>
+                    </div>
+                </div>
+
+                <!-- User Response Card -->
+                <div class="profile-card rounded-2xl p-6 shadow-lg">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">💬 User Response</h2>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <p class="text-gray-800 leading-relaxed" id="user-response">Loading...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Technical Data Card (Collapsible) -->
+            <div class="mb-8">
+                <div class="profile-card rounded-2xl shadow-lg overflow-hidden">
+                    <div class="p-6 cursor-pointer border-b hover:bg-gray-50 transition-colors" onclick="toggleTechnicalData()">
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-2xl font-bold text-gray-900">🔧 Technical Data</h2>
+                            <div class="flex items-center">
+                                <span class="text-sm text-gray-600 mr-2">Click to expand</span>
+                                <svg id="technical-data-arrow" class="w-5 h-5 text-gray-600 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="technical-data-content" class="collapsible-content">
+                        <div class="p-6 bg-gray-50">
+                            <div id="technical-data-grid" class="data-grid">
+                                <!-- Technical data will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let studyData = null;
+        let profileData = null;
+        let currentStudyId = null;
+        let currentProfileId = null;
+
+        // Initialize profile details page
+        async function initProfileDetails() {
+            try {
+                // Get study ID and profile ID from URL parameters
+                const urlParams = new URLSearchParams(window.location.search);
+                currentStudyId = urlParams.get('study');
+                currentProfileId = urlParams.get('profile');
+                
+                if (!currentStudyId || !currentProfileId) {
+                    throw new Error('Study ID or Profile ID not found in URL');
+                }
+                
+                console.log('🎯 Loading profile details:', { studyId: currentStudyId, profileId: currentProfileId });
+                
+                // Load study data from sessionStorage or API
+                const studyDataKey = `study_${currentStudyId}`;
+                const storedData = sessionStorage.getItem(studyDataKey);
+                
+                if (storedData) {
+                    studyData = JSON.parse(storedData);
+                } else {
+                    // Fetch from API if not in sessionStorage
+                    console.log('📡 Study data not in session, fetching from API...');
+                    const response = await fetch(`/api/studies/${currentStudyId}`);
+                    
+                    if (!response.ok) {
+                        if (response.status === 404) {
+                            throw new Error('Study not found. The study may have been deleted or the ID is incorrect.');
+                        }
+                        throw new Error(`Failed to load study data: ${response.status}`);
+                    }
+                    
+                    studyData = await response.json();
+                    
+                    // Store in sessionStorage for future use
+                    sessionStorage.setItem(studyDataKey, JSON.stringify(studyData));
+                    console.log('💾 Study data fetched and cached in session');
+                }
+                console.log('📊 Study data loaded:', studyData);
+                
+                // Find the specific profile in the raw data
+                if (!studyData.reportData || !studyData.reportData.rawData) {
+                    throw new Error('Profile data not available in study');
+                }
+                
+                profileData = studyData.reportData.rawData.find(profile => 
+                    (profile.respondent_id === currentProfileId) || 
+                    (`R${String(studyData.reportData.rawData.indexOf(profile) + 1).padStart(3, '0')}` === currentProfileId)
+                );
+                
+                if (!profileData) {
+                    throw new Error(`Profile ${currentProfileId} not found in study data`);
+                }
+                
+                console.log('👤 Profile data found:', profileData);
+                
+                // Update UI with profile info
+                updateProfileHeader();
+                updateDemographics();
+                updatePurchaseIntent();
+                updateUserResponse();
+                updateTechnicalData();
+                
+                // Generate persona story
+                await generatePersonaStory();
+                
+                console.log('✅ Profile details initialized successfully');
+                
+            } catch (error) {
+                console.error('❌ Error initializing profile details:', error);
+                showError(error.message);
+            }
+        }
+        
+        function updateProfileHeader() {
+            const profileName = `Profile ${currentProfileId}`;
+            const studyDate = new Date(studyData.timestamp).toLocaleDateString();
+            
+            document.getElementById('profile-breadcrumb').textContent = profileName;
+            document.getElementById('profile-title').textContent = profileName;
+            document.getElementById('profile-subtitle').textContent = 
+                `Study: ${studyData.studyId} | Completed: ${studyDate}`;
+        }
+        
+        function updateDemographics() {
+            const demographics = profileData.demographics || {};
+            
+            document.getElementById('profile-name').textContent = `Profile ${currentProfileId}`;
+            document.getElementById('profile-age').textContent = 
+                demographics.age ? `${demographics.age} years old` : 'N/A';
+            document.getElementById('profile-gender').textContent = 
+                demographics.gender === 'M' ? 'Male' : 
+                demographics.gender === 'F' ? 'Female' : 
+                demographics.gender || 'N/A';
+            document.getElementById('profile-education').textContent = 
+                demographics.education || 'N/A';
+            
+            // Location (combine city and region if available)
+            let location = 'N/A';
+            if (demographics.region || demographics.location || demographics.city) {
+                const parts = [
+                    demographics.city,
+                    demographics.region || demographics.location
+                ].filter(Boolean);
+                location = parts.join(', ');
+            }
+            document.getElementById('profile-location').textContent = location;
+            
+            document.getElementById('profile-income').textContent = 
+                demographics.income_level || demographics.income || 'N/A';
+            document.getElementById('profile-tone').textContent = 
+                demographics.tone_of_voice || demographics.communication_style || 'N/A';
+        }
+        
+        function updatePurchaseIntent() {
+            const ssrResponse = profileData.ssr_response || profileData;
+            const score = parseFloat(ssrResponse.expected_rating || ssrResponse.rating || 0);
+            const segment = ssrResponse.segment || 'Unknown';
+            
+            document.getElementById('purchase-score').textContent = score.toFixed(2);
+            
+            const segmentBadge = document.getElementById('segment-badge');
+            segmentBadge.textContent = `Target Group: ${segment}`;
+            segmentBadge.className = `px-4 py-2 rounded-full text-sm font-medium ${getPurchaseIntentBadgeClass(score)}`;
+        }
+        
+        function updateUserResponse() {
+            const ssrResponse = profileData.ssr_response || profileData;
+            const response = ssrResponse.textual_response || ssrResponse.response || 'No response available';
+            
+            document.getElementById('user-response').textContent = `"${response}"`;
+        }
+        
+        function updateTechnicalData() {
+            const technicalGrid = document.getElementById('technical-data-grid');
+            const excludeFields = ['respondent_id', 'demographics', 'ssr_response', 'persona_summary'];
+            
+            let gridHTML = '';
+            
+            // Add all fields from profileData
+            Object.keys(profileData).forEach(key => {
+                if (!excludeFields.includes(key)) {
+                    const value = profileData[key];
+                    const displayValue = typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value || 'N/A');
+                    
+                    gridHTML += `
+                        <div class="data-label">${formatFieldName(key)}</div>
+                        <div class="data-value">${displayValue}</div>
+                    `;
+                }
+            });
+            
+            // Add demographics sub-fields
+            if (profileData.demographics) {
+                Object.keys(profileData.demographics).forEach(key => {
+                    const value = profileData.demographics[key];
+                    gridHTML += `
+                        <div class="data-label">Demographics: ${formatFieldName(key)}</div>
+                        <div class="data-value">${String(value || 'N/A')}</div>
+                    `;
+                });
+            }
+            
+            // Add SSR response sub-fields
+            if (profileData.ssr_response) {
+                Object.keys(profileData.ssr_response).forEach(key => {
+                    const value = profileData.ssr_response[key];
+                    const displayValue = typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value || 'N/A');
+                    
+                    gridHTML += `
+                        <div class="data-label">SSR: ${formatFieldName(key)}</div>
+                        <div class="data-value">${displayValue}</div>
+                    `;
+                });
+            }
+            
+            technicalGrid.innerHTML = gridHTML;
+        }
+        
+        async function generatePersonaStory() {
+            try {
+                // Check if we already have a persona summary (pre-generated during batch creation)
+                if (profileData.persona_summary && profileData.persona_summary.trim() !== '' && profileData.persona_summary !== 'Storia non disponibile') {
+                    console.log('⚡ Storia persona PRE-GENERATA trovata, visualizzazione ISTANTANEA');
+                    showPersonaStory(profileData.persona_summary);
+                    return;
+                }
+                
+                console.log('🤖 Generazione storia persona on-demand (fallback) per profilo:', currentProfileId);
+                
+                // Show loading state
+                document.getElementById('persona-loading').classList.remove('hidden');
+                document.getElementById('persona-content').classList.add('hidden');
+                document.getElementById('persona-error').classList.add('hidden');
+                
+                // Prepare profile data for AI generation
+                const profileSummary = {
+                    id: currentProfileId,
+                    demographics: profileData.demographics || {},
+                    response: profileData.ssr_response?.textual_response || profileData.response || '',
+                    rating: profileData.ssr_response?.expected_rating || profileData.rating || 0,
+                    segment: profileData.ssr_response?.segment || 'Unknown'
+                };
+                
+                // Call backend to generate persona story
+                const response = await fetch('/api/generate-persona-story', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        profileData: profileSummary,
+                        studyId: currentStudyId
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Failed to generate persona story: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                console.log('✅ Persona story generated:', result);
+                
+                // Log generation method
+                if (result.method === 'pre-generated') {
+                    console.log('⚡ Storia persona pre-generata durante creazione profilo');
+                } else if (result.cached) {
+                    console.log('📋 Storia persona recuperata dalla cache');
+                } else if (result.aiGenerated) {
+                    console.log('🤖 Storia persona generata tramite AI on-demand');
+                } else {
+                    console.log('📝 Utilizzato messaggio di fallback per storia persona');
+                }
+                
+                // Update profile data with generated story
+                profileData.persona_summary = result.personaStory;
+                
+                // Update study data in sessionStorage
+                const rawDataIndex = studyData.reportData.rawData.findIndex(p => 
+                    (p.respondent_id === currentProfileId) || 
+                    (`R${String(studyData.reportData.rawData.indexOf(p) + 1).padStart(3, '0')}` === currentProfileId)
+                );
+                
+                if (rawDataIndex !== -1) {
+                    studyData.reportData.rawData[rawDataIndex].persona_summary = result.personaStory;
+                    sessionStorage.setItem(`study_${currentStudyId}`, JSON.stringify(studyData));
+                }
+                
+                showPersonaStory(result.personaStory);
+                
+            } catch (error) {
+                console.error('❌ Error generating persona story:', error);
+                document.getElementById('persona-loading').classList.add('hidden');
+                
+                // Show error with more descriptive message
+                const errorDiv = document.getElementById('persona-error');
+                const errorMessage = error.message.includes('Failed to generate') 
+                    ? 'Il servizio AI non è al momento disponibile. Riprova più tardi.'
+                    : 'Errore durante la generazione della storia persona. Verifica la connessione di rete.';
+                
+                errorDiv.querySelector('p').textContent = errorMessage;
+                errorDiv.classList.remove('hidden');
+            }
+        }
+        
+        function showPersonaStory(story) {
+            document.getElementById('persona-loading').classList.add('hidden');
+            document.getElementById('persona-error').classList.add('hidden');
+            document.getElementById('persona-story-text').textContent = story;
+            document.getElementById('persona-content').classList.remove('hidden');
+        }
+        
+        function toggleTechnicalData() {
+            const content = document.getElementById('technical-data-content');
+            const arrow = document.getElementById('technical-data-arrow');
+            
+            content.classList.toggle('expanded');
+            arrow.style.transform = content.classList.contains('expanded') ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+        
+        function goBackToDashboard() {
+            // Go back to the overview dashboard
+            window.close();
+        }
+        
+        function getPurchaseIntentBadgeClass(score) {
+            if (score < 2.5) return 'intent-badge-low';
+            if (score <= 3.5) return 'intent-badge-medium';
+            return 'intent-badge-high';
+        }
+        
+        function formatFieldName(fieldName) {
+            return fieldName
+                .replace(/_/g, ' ')
+                .replace(/([A-Z])/g, ' $1')
+                .replace(/^./, str => str.toUpperCase())
+                .trim();
+        }
+        
+        function showError(message) {
+            document.body.innerHTML = `
+                <div class="min-h-screen flex items-center justify-center">
+                    <div class="bg-white rounded-2xl p-8 shadow-lg max-w-md">
+                        <div class="text-center">
+                            <div class="text-red-500 text-4xl mb-4">⚠️</div>
+                            <h2 class="text-xl font-bold text-gray-900 mb-4">Profile Error</h2>
+                            <p class="text-gray-600 mb-6">${message}</p>
+                            <button onclick="window.close()" class="btn-secondary text-white px-6 py-2 rounded-lg">
+                                Close Window
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Initialize when page loads
+        window.addEventListener('load', initProfileDetails);
+    </script>
+</body>
+</html>

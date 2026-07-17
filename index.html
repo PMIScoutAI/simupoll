@@ -1,0 +1,3493 @@
+<!DOCTYPE html>
+<html lang="it" id="html-element">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SimuPoll - Applicazione Completa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/topojson@3"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* === CSS VARIABLES - DESIGN SYSTEM === */
+        :root {
+            /* Primary Colors - Gradient Blu-Viola */
+            --primary-500: #4F46E5;
+            --primary-600: #4338CA;
+            --primary-700: #3730A3;
+            --accent-cyan: #06B6D4;
+            --accent-purple: #7C3AED;
+            
+            /* Neutrals - Grigio Freddo */
+            --gray-50: #F8FAFC;
+            --gray-100: #F1F5F9;
+            --gray-200: #E2E8F0;
+            --gray-300: #CBD5E1;
+            --gray-400: #94A3B8;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1E293B;
+            --gray-900: #0F172A;
+            
+            /* Semantic Colors */
+            --success: #10B981;
+            --warning: #F59E0B;
+            --error: #EF4444;
+            
+            /* Gradients */
+            --gradient-primary: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+            --gradient-accent: linear-gradient(135deg, #06B6D4 0%, #3B82F6 100%);
+            --gradient-success: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            --gradient-error: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            
+            /* Effects */
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            
+            /* Spacing System (8px base) */
+            --space-1: 0.5rem;   /* 8px */
+            --space-2: 1rem;     /* 16px */
+            --space-3: 1.5rem;   /* 24px */
+            --space-4: 2rem;     /* 32px */
+            --space-6: 3rem;     /* 48px */
+            --space-8: 4rem;     /* 64px */
+            
+            /* Border Radius */
+            --radius-sm: 0.5rem;
+            --radius-md: 0.75rem;
+            --radius-lg: 1rem;
+            --radius-xl: 1.5rem;
+            
+            /* Transitions */
+            --transition-fast: 150ms ease-out;
+            --transition-base: 300ms ease-out;
+            --transition-slow: 500ms ease-out;
+        }
+
+        /* === RESET & GLOBAL === */
+        * {
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* === ANIMATED BACKGROUND ENHANCED === */
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            color: var(--gray-800);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            margin: 0;
+            padding: 0;
+            
+            /* Background con movimento più fluido e colori più ricchi */
+            background: linear-gradient(135deg, 
+                #F8FAFC 0%, 
+                #E0E7FF 25%, 
+                #F3E8FF 50%,
+                #FCE7F3 75%,
+                #F8FAFC 100%);
+            background-size: 400% 400%;
+            animation: gradientFlow 20s ease infinite;
+            position: relative;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientFlow {
+            0%, 100% { background-position: 0% 50%; }
+            25% { background-position: 100% 50%; }
+            50% { background-position: 100% 100%; }
+            75% { background-position: 0% 100%; }
+        }
+
+        /* Pattern overlay più complesso */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(79, 70, 229, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(124, 58, 237, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.04) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.6;
+        }
+        
+        /* Content needs higher z-index */
+        .max-w-4xl, .max-w-7xl {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* === TYPOGRAPHY ENHANCED === */
+        h1, h2, h3 {
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -0.03em;
+            margin-bottom: var(--space-2);
+        }
+
+        h1 {
+            font-size: clamp(1.75rem, 5vw, 2.5rem);
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 2px 10px rgba(79, 70, 229, 0.1);
+        }
+
+        h2 {
+            font-size: clamp(1.25rem, 3vw, 1.75rem);
+            letter-spacing: -0.02em;
+            color: var(--gray-900);
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            color: var(--gray-800);
+        }
+
+        /* Numeri con font tabular per allineamento perfetto */
+        .metric-value {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.04em;
+        }
+
+        /* Miglior leggibilità per testo lungo */
+        p {
+            line-height: 1.7;
+            letter-spacing: 0.01em;
+        }
+
+        /* === GLASSMORPHISM CARDS ENHANCED === */
+        .metric-card, .form-card, .bg-white, 
+        .max-w-4xl.mx-auto.bg-white, .max-w-7xl .bg-white {
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.9) 0%,
+                rgba(255, 255, 255, 0.7) 100%) !important;
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            border: 1.5px solid rgba(255, 255, 255, 0.5) !important;
+            border-radius: var(--radius-xl) !important;
+            box-shadow: 
+                0 8px 32px rgba(15, 23, 42, 0.08),
+                0 1px 2px rgba(255, 255, 255, 0.5) inset,
+                0 -1px 2px rgba(0, 0, 0, 0.02) inset !important;
+            padding: var(--space-4);
+            transition: all var(--transition-base);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Riflesso dinamico superiore */
+        .metric-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 40%;
+            background: linear-gradient(180deg, 
+                rgba(255, 255, 255, 0.4) 0%, 
+                transparent 100%);
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1;
+        }
+
+        .metric-card:hover::after {
+            opacity: 1;
+        }
+
+        /* Shine effect esistente - mantieni invariato */
+        .metric-card::before, .form-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.3),
+                transparent
+            );
+            transition: left 0.6s ease;
+            z-index: 2;
+        }
+
+        .metric-card:hover::before {
+            left: 100%;
+        }
+
+        .form-card::before {
+            z-index: 2;
+        }
+
+        /* === BUTTONS MODERNIZZATI === */
+        button, .button {
+            position: relative;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            padding: var(--space-2) var(--space-4);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            box-shadow: 
+                0 4px 12px rgba(79, 70, 229, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.2) 0%, 
+                transparent 100%);
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+        }
+        
+        button:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 
+                0 8px 24px rgba(79, 70, 229, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        
+        button:hover::before {
+            opacity: 1;
+        }
+        
+        button:active {
+            transform: translateY(0) scale(0.98);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* Secondary button (outline) */
+        button.secondary {
+            background: transparent;
+            border: 2px solid var(--primary-500);
+            color: var(--primary-600);
+            box-shadow: none;
+        }
+        
+        button.secondary:hover {
+            background: var(--primary-500);
+            color: white;
+        }
+
+        /* === INPUT FIELDS ENHANCED === */
+        input, textarea, select {
+            width: 100%;
+            padding: var(--space-2) var(--space-3);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-family: inherit;
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.95) 0%,
+                rgba(248, 250, 252, 0.9) 100%);
+            transition: all var(--transition-base);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 
+                0 0 0 4px rgba(79, 70, 229, 0.1),
+                var(--shadow-md);
+            background: white;
+            transform: scale(1.01);
+        }
+
+        input:hover, textarea:hover, select:hover {
+            border-color: var(--gray-300);
+            box-shadow: 
+                0 2px 8px rgba(0, 0, 0, 0.05),
+                var(--shadow-sm);
+        }
+
+        ::placeholder {
+            color: var(--gray-400);
+            opacity: 1;
+        }
+
+        /* === PILL BADGES MODERNIZZATI === */
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.375rem 0.875rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all var(--transition-fast);
+        }
+        
+        .pill-green {
+            background: linear-gradient(135deg, #DCFCE7 0%, #BBF7D0 100%);
+            color: #166534;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
+        }
+        
+        .pill-red {
+            background: linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%);
+            color: #991B1B;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.15);
+        }
+        
+        .pill {
+            animation: fadeInScale 0.3s ease-out backwards;
+        }
+        
+        .pill:nth-child(1) { animation-delay: 0ms; }
+        .pill:nth-child(2) { animation-delay: 50ms; }
+        .pill:nth-child(3) { animation-delay: 100ms; }
+        .pill:nth-child(4) { animation-delay: 150ms; }
+        .pill:nth-child(5) { animation-delay: 200ms; }
+        
+        .pill:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Pills enhanced effects */
+        .pill {
+            position: relative;
+            overflow: hidden;
+            background-size: 200% 100%;
+        }
+
+        .pill::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.5), 
+                transparent);
+            transition: left 0.5s ease;
+        }
+
+        .pill:hover::before {
+            left: 100%;
+        }
+
+        .pill-green {
+            background: linear-gradient(135deg, 
+                #DCFCE7 0%, 
+                #BBF7D0 50%,
+                #DCFCE7 100%);
+            box-shadow: 
+                0 4px 12px rgba(16, 185, 129, 0.2),
+                0 1px 3px rgba(0, 0, 0, 0.1) inset;
+        }
+
+        .pill-red {
+            background: linear-gradient(135deg, 
+                #FEE2E2 0%, 
+                #FECACA 50%,
+                #FEE2E2 100%);
+            box-shadow: 
+                0 4px 12px rgba(239, 68, 68, 0.2),
+                0 1px 3px rgba(0, 0, 0, 0.1) inset;
+        }
+
+        /* === LOADING ANIMATIONS KEYFRAMES === */
+        @keyframes shimmer {
+            0% {
+                background-position: -200px 0;
+            }
+            100% {
+                background-position: calc(200px + 100%) 0;
+            }
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(79, 70, 229, 0.3);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(79, 70, 229, 0.6);
+                transform: scale(1.02);
+            }
+        }
+        
+        @keyframes progress-indeterminate {
+            0% {
+                left: -35%;
+                right: 100%;
+            }
+            60% {
+                left: 100%;
+                right: -90%;
+            }
+            100% {
+                left: 100%;
+                right: -90%;
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        
+        @keyframes spin-3d {
+            0% {
+                transform: rotate3d(0, 1, 0, 0deg);
+            }
+            100% {
+                transform: rotate3d(0, 1, 0, 360deg);
+            }
+        }
+        
+        @keyframes wave {
+            0%, 60%, 100% {
+                transform: initial;
+            }
+            30% {
+                transform: translateY(-15px);
+            }
+        }
+
+        /* === HEADER LOGO MODERNIZZATO === */
+        .w-12.h-12.bg-blue-500 {
+            background: var(--gradient-primary) !important;
+            box-shadow: 
+                0 8px 16px rgba(79, 70, 229, 0.3),
+                inset 0 2px 0 rgba(255, 255, 255, 0.2);
+            transition: all var(--transition-base);
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+        
+        .w-12.h-12.bg-blue-500:hover {
+            transform: rotate(5deg) scale(1.1);
+            box-shadow: 0 12px 24px rgba(79, 70, 229, 0.4);
+            animation-play-state: paused;
+        }
+        
+        @keyframes logoPulse {
+            0%, 100% { 
+                box-shadow: 
+                    0 8px 16px rgba(79, 70, 229, 0.3),
+                    inset 0 2px 0 rgba(255, 255, 255, 0.2);
+            }
+            50% { 
+                box-shadow: 
+                    0 12px 24px rgba(79, 70, 229, 0.4),
+                    inset 0 2px 0 rgba(255, 255, 255, 0.3);
+            }
+        }
+
+        /* === SEZIONI INFO COLORATE === */
+        .bg-blue-50 {
+            background: linear-gradient(135deg, 
+                rgba(219, 234, 254, 0.8) 0%, 
+                rgba(191, 219, 254, 0.6) 100%) !important;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(59, 130, 246, 0.2) !important;
+        }
+        
+        .bg-gradient-to-r.from-green-50.to-blue-50 {
+            background: linear-gradient(135deg, 
+                rgba(220, 252, 231, 0.8) 0%, 
+                rgba(219, 234, 254, 0.8) 100%) !important;
+            border: 1px solid rgba(16, 185, 129, 0.2) !important;
+        }
+        
+        .bg-gray-50 {
+            background: linear-gradient(135deg, 
+                rgba(248, 250, 252, 0.8) 0%, 
+                rgba(241, 245, 249, 0.8) 100%) !important;
+            border: 1px solid var(--gray-200) !important;
+        }
+
+        /* === LANGUAGE TOGGLE MIGLIORATO === */
+        #language-toggle {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 2rem;
+            padding: 0.5rem;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.1),
+                0 1px 2px rgba(0, 0, 0, 0.05);
+            transition: all var(--transition-base);
+        }
+        
+        #language-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 12px 40px rgba(0, 0, 0, 0.15),
+                0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+        
+        .lang-option {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 1.5rem;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--gray-600);
+        }
+        
+        .lang-option.active {
+            background: var(--gradient-primary);
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+        
+        .lang-option:not(.active):hover {
+            background: rgba(79, 70, 229, 0.1);
+            color: var(--primary-600);
+            transform: scale(1.02);
+        }
+        
+        .flag-emoji {
+            margin-right: 0.5rem;
+            font-size: 1rem;
+        }
+
+        /* === CHART STYLING === */
+        #purchaseIntentChart { 
+            max-width: 100%; 
+            max-height: 320px; 
+        }
+
+        /* === SPINNER === */
+        #spinner { 
+            border: 4px solid rgba(255, 255, 255, 0.3); 
+            width: 24px; 
+            height: 24px; 
+            border-radius: 50%; 
+            border-left-color: #ffffff; 
+            animation: spin 1s ease infinite; 
+        }
+        
+        @keyframes spin { 
+            0% { transform: rotate(0deg); } 
+            100% { transform: rotate(360deg); } 
+        }
+
+        /* === ANIMAZIONI ENTRATA === */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* === TOOLTIP FOR DASHBOARD LIMIT === */
+        [data-tooltip]:hover:after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: pre-line;
+            z-index: 1000;
+            max-width: 300px;
+            text-align: center;
+            margin-bottom: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        [data-tooltip] {
+            position: relative;
+            cursor: help;
+        }
+
+        /* === DOTS LOADING ANIMATION (inline) === */
+        .dots-loader {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .dots-loader > div {
+            width: 12px;
+            height: 12px;
+            background: var(--primary-500);
+            border-radius: 50%;
+            animation: dots-bounce 1.4s ease-in-out infinite both;
+        }
+        
+        .dots-loader > div:nth-child(1) { animation-delay: -0.32s; }
+        .dots-loader > div:nth-child(2) { animation-delay: -0.16s; }
+        .dots-loader > div:nth-child(3) { animation-delay: 0s; }
+        
+        @keyframes dots-bounce {
+            0%, 80%, 100% {
+                transform: scale(0);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        /* Applica alle card del report */
+        .metric-card {
+            animation: scaleIn 0.4s ease-out backwards;
+        }
+        
+        .metric-card:nth-child(1) { animation-delay: 0ms; }
+        .metric-card:nth-child(2) { animation-delay: 100ms; }
+        .metric-card:nth-child(3) { animation-delay: 200ms; }
+        
+        /* Grid di metriche - applica delay anche ai suoi figli */
+        .grid.grid-cols-1.lg\\:grid-cols-3 .metric-card:nth-child(1) { animation-delay: 0ms; }
+        .grid.grid-cols-1.lg\\:grid-cols-3 .metric-card:nth-child(2) { animation-delay: 100ms; }
+        .grid.grid-cols-1.lg\\:grid-cols-3 .metric-card:nth-child(3) { animation-delay: 200ms; }
+        
+        /* Applica alle sezioni */
+        .bg-white {
+            animation: fadeInUp 0.5s ease-out backwards;
+        }
+        
+        /* Stagger per sezioni principali */
+        #report-view .bg-white:nth-child(1) { animation-delay: 0ms; }
+        #report-view .bg-white:nth-child(2) { animation-delay: 150ms; }
+        #report-view .bg-white:nth-child(3) { animation-delay: 300ms; }
+        #report-view .bg-white:nth-child(4) { animation-delay: 450ms; }
+
+        /* === CUSTOM SCROLLBAR === */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--gray-100);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--gradient-primary);
+            border-radius: 6px;
+            border: 2px solid var(--gray-100);
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-600);
+        }
+
+        /* === NAVBAR ENHANCED === */
+        nav {
+            background: rgba(255, 255, 255, 0.6) !important;
+            backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 
+                0 4px 24px rgba(0, 0, 0, 0.04),
+                0 1px 0 rgba(255, 255, 255, 0.8) inset;
+            transition: all 0.3s ease;
+        }
+
+        /* State quando si scrolla */
+        nav.scrolled {
+            background: rgba(255, 255, 255, 0.9) !important;
+            backdrop-filter: blur(30px) saturate(200%);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+        }
+
+        /* === LOADING ANIMATIONS ENHANCED === */
+        .dots-loader > div {
+            width: 12px;
+            height: 12px;
+            background: var(--primary-500);
+            border-radius: 50%;
+            animation: dots-bounce 1.4s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite both;
+        }
+
+        @keyframes dots-bounce {
+            0%, 80%, 100% {
+                transform: scale(0) translateY(0);
+                opacity: 0;
+            }
+            40% {
+                transform: scale(1.2) translateY(-20px);
+                opacity: 1;
+            }
+            60% {
+                transform: scale(0.8) translateY(-10px);
+                opacity: 0.8;
+            }
+        }
+
+        /* Skeleton più realistico */
+        .skeleton-line {
+            height: 16px;
+            background: linear-gradient(
+                90deg,
+                rgba(248, 250, 252, 0.8) 0%,
+                rgba(226, 232, 240, 0.8) 20%,
+                rgba(203, 213, 225, 0.6) 40%,
+                rgba(226, 232, 240, 0.8) 60%,
+                rgba(248, 250, 252, 0.8) 100%
+            );
+            background-size: 200% 100%;
+            animation: shimmer 2s ease-in-out infinite;
+            border-radius: 4px;
+            margin-bottom: var(--space-2);
+        }
+
+        /* === CHART ENHANCEMENTS === */
+        #purchaseIntentChart {
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.05));
+            transition: filter 0.3s ease;
+        }
+
+        #purchaseIntentChart:hover {
+            filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.1));
+        }
+
+        /* Chart wrapper con padding dinamico */
+        .relative.h-80.w-full {
+            padding: var(--space-3);
+            background: linear-gradient(135deg, 
+                rgba(248, 250, 252, 0.5) 0%,
+                rgba(255, 255, 255, 0.3) 100%);
+            border-radius: var(--radius-lg);
+        }
+
+        /* === TOOLTIP ENHANCED === */
+        [data-tooltip] {
+            position: relative;
+            cursor: help;
+        }
+
+        [data-tooltip]:hover:after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%) translateY(0);
+            background: linear-gradient(135deg, 
+                rgba(15, 23, 42, 0.95) 0%,
+                rgba(30, 41, 59, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: pre-line;
+            z-index: 1000;
+            max-width: 300px;
+            text-align: center;
+            margin-bottom: 8px;
+            box-shadow: 
+                0 8px 24px rgba(0, 0, 0, 0.25),
+                0 1px 0 rgba(255, 255, 255, 0.1) inset;
+            animation: tooltipFadeIn 0.2s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes tooltipFadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(8px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0) scale(1);
+            }
+        }
+
+        /* === SEZIONI INFO COLORATE ENHANCED === */
+        .bg-blue-50 {
+            background: linear-gradient(135deg, 
+                rgba(219, 234, 254, 0.9) 0%, 
+                rgba(191, 219, 254, 0.7) 50%,
+                rgba(219, 234, 254, 0.8) 100%) !important;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(59, 130, 246, 0.25) !important;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.08);
+        }
+
+        .bg-gradient-to-r.from-green-50.to-blue-50 {
+            background: linear-gradient(135deg, 
+                rgba(220, 252, 231, 0.9) 0%,
+                rgba(187, 247, 208, 0.7) 25%,
+                rgba(191, 219, 254, 0.7) 75%,
+                rgba(219, 234, 254, 0.9) 100%) !important;
+            border: 1px solid rgba(16, 185, 129, 0.25) !important;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.08);
+        }
+
+        .bg-gray-50 {
+            background: linear-gradient(135deg, 
+                rgba(248, 250, 252, 0.9) 0%, 
+                rgba(241, 245, 249, 0.85) 100%) !important;
+            border: 1px solid var(--gray-200) !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        /* === PERFORMANCE OPTIMIZATION === */
+
+        /* Will-change per animazioni pesanti - usa con parsimonia */
+        .metric-card:hover,
+        button:hover,
+        .pill:hover,
+        .lang-option:hover {
+            will-change: transform, box-shadow;
+        }
+
+        /* Contenimento layer per GPU acceleration */
+        .metric-card,
+        .form-card {
+            contain: layout style paint;
+        }
+
+        /* Transform 3D per hardware acceleration */
+        .animate-slide-in-up,
+        .hero-float,
+        .metric-card:hover,
+        button:hover {
+            transform: translateZ(0);
+            backface-visibility: hidden;
+        }
+
+        /* Ottimizza rendering animazioni */
+        @media (prefers-reduced-motion: no-preference) {
+            * {
+                scroll-behavior: smooth;
+            }
+        }
+
+        /* Preload font per performance - applicato tramite link rel="preload" */
+
+        /* === RESPONSIVE DESIGN === */
+        @media (max-width: 768px) {
+            :root {
+                --space-4: 1.5rem;
+                --space-6: 2rem;
+            }
+            
+            h1 { font-size: 1.75rem; }
+            h2 { font-size: 1.25rem; }
+            
+            .metric-card {
+                padding: var(--space-3);
+            }
+            
+            button {
+                width: 100%;
+            }
+            
+            #language-toggle {
+                top: 1rem;
+                right: 1rem;
+            }
+        }
+
+        /* === ACCESSIBILITY === */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            
+            body {
+                animation: none;
+            }
+        }
+
+        /* === RESPONSIVE ENHANCED === */
+
+        /* Touch devices - aree touch più grandi per UX mobile */
+        @media (pointer: coarse) {
+            button, .lang-option, .pill {
+                min-height: 44px;
+                min-width: 44px;
+                padding: 0.625rem 1.25rem;
+            }
+            
+            input, textarea, select {
+                padding: var(--space-3);
+                font-size: 16px; /* Previene zoom iOS */
+            }
+        }
+
+        /* Landscape mobile - ottimizza spazio */
+        @media (max-height: 600px) and (orientation: landscape) {
+            h1 { font-size: 1.5rem; }
+            .metric-card { padding: var(--space-2); }
+        }
+
+        /* High resolution displays - migliora rendering */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            body {
+                -webkit-font-smoothing: subpixel-antialiased;
+            }
+        }
+
+        /* === LOADING COMPONENTS === */
+        
+        /* Loading Bar - Progress bar in basso */
+        .loading-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 9999;
+            overflow: hidden;
+            opacity: 1;
+            transition: opacity 0.5s ease-out;
+        }
+        
+        .loading-bar.fade-out {
+            opacity: 0;
+        }
+        
+        .loading-bar-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--blue-500), var(--purple-500));
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            border-radius: 0 2px 2px 0;
+        }
+        
+        .loading-bar-indeterminate {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            background: var(--gradient-accent);
+            width: 30%;
+            animation: progress-indeterminate 2s infinite;
+        }
+        
+        /* Page Loader - Schermata loading full-page */
+        .page-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #F8FAFC 0%, #E0E7FF 50%, #F3E8FF 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            backdrop-filter: blur(10px);
+        }
+        
+        .page-loader-content {
+            text-align: center;
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+        
+        .page-loader-logo {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: var(--space-4);
+            animation: spin-3d 3s linear infinite;
+        }
+        
+        /* Skeleton Card - Placeholder cards animate */
+        .skeleton-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: var(--radius-xl);
+            padding: var(--space-4);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .skeleton-line {
+            height: 16px;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(79, 70, 229, 0.1),
+                transparent
+            );
+            background-size: 200px 100%;
+            animation: shimmer 1.5s ease-in-out infinite;
+            border-radius: 4px;
+            margin-bottom: var(--space-2);
+        }
+        
+        .skeleton-line.title {
+            height: 24px;
+            width: 60%;
+        }
+        
+        .skeleton-line.subtitle {
+            height: 16px;
+            width: 80%;
+        }
+        
+        .skeleton-line.text {
+            height: 14px;
+        }
+        
+        .skeleton-line.short {
+            width: 40%;
+        }
+        
+        .skeleton-circle {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(79, 70, 229, 0.1),
+                transparent
+            );
+            background-size: 200px 100%;
+            animation: shimmer 1.5s ease-in-out infinite;
+            border-radius: 50%;
+            margin-bottom: var(--space-2);
+        }
+        
+        /* Spinner - Loader rotante (3 dimensioni) */
+        .spinner {
+            border: 3px solid rgba(79, 70, 229, 0.1);
+            border-top: 3px solid var(--primary-500);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        .spinner.sm {
+            width: 20px;
+            height: 20px;
+            border-width: 2px;
+        }
+        
+        .spinner.md {
+            width: 32px;
+            height: 32px;
+        }
+        
+        .spinner.lg {
+            width: 48px;
+            height: 48px;
+            border-width: 4px;
+        }
+        
+        /* Button Loader - Stato loading per bottoni */
+        .button-loading {
+            position: relative;
+            color: transparent !important;
+        }
+        
+        .button-loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        /* Content Loader - Griglia di skeleton cards */
+        .content-loader {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-4);
+            padding: var(--space-4);
+        }
+        
+        /* Wave Loading Animation */
+        .wave-loader {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        
+        .wave-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary-500);
+            border-radius: 50%;
+            animation: wave 1.4s ease-in-out infinite both;
+        }
+        
+        .wave-dot:nth-child(1) { animation-delay: -0.32s; }
+        .wave-dot:nth-child(2) { animation-delay: -0.16s; }
+        .wave-dot:nth-child(3) { animation-delay: 0s; }
+        
+        /* Loading States per Form */
+        .form-loading .metric-card {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        
+        .form-loading input,
+        .form-loading textarea,
+        .form-loading select {
+            background: var(--gray-100);
+            cursor: wait;
+        }
+
+        /* === TAB STYLES (Legacy) === */
+        .tab-active { 
+            border-color: var(--primary-500); 
+            color: var(--primary-500); 
+            background-color: rgba(79, 70, 229, 0.1); 
+        }
+        .tab-inactive { 
+            border-color: transparent; 
+            color: var(--gray-600); 
+        }
+        
+        /* === LANDING PAGE ANIMATIONS === */
+        @keyframes heroFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .hero-float {
+            animation: heroFloat 6s ease-in-out infinite;
+        }
+        
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-slide-in-up {
+            animation: slideInUp 0.6s ease-out forwards;
+        }
+        
+        .animate-slide-in-up.delay-1 {
+            animation-delay: 0.2s;
+            opacity: 0;
+        }
+        
+        .animate-slide-in-up.delay-2 {
+            animation-delay: 0.4s;
+            opacity: 0;
+        }
+
+        /* === MICRO-INTERAZIONI AVANZATE === */
+
+        /* Hover 3D per metric cards */
+        .metric-card {
+            perspective: 1000px;
+            transform-style: preserve-3d;
+            will-change: transform, box-shadow;
+            contain: layout style paint;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-8px) rotateX(2deg) translateZ(0);
+            box-shadow: 
+                0 24px 48px rgba(79, 70, 229, 0.15),
+                0 8px 16px rgba(79, 70, 229, 0.1);
+        }
+
+        /* Glow effect sui bottoni primari */
+        button:not(.secondary) {
+            position: relative;
+            z-index: 1;
+        }
+
+        button:not(.secondary)::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: inherit;
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            opacity: 0;
+            z-index: -1;
+            filter: blur(20px);
+            transition: opacity 0.3s ease;
+        }
+
+        button:not(.secondary):hover::after {
+            opacity: 0.4;
+        }
+
+        /* Parallax migliorato */
+        .hero-float {
+            will-change: transform;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+        }
+        
+        .animate-slide-in-up.delay-3 {
+            animation-delay: 0.6s;
+            opacity: 0;
+        }
+        
+        /* Landing page scroll reveal */
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease-out;
+        }
+        
+        .reveal-on-scroll.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Gradient text for hero */
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+
+    <!-- Language & Translation Scripts -->
+    <script src="translations.js"></script>
+    <script src="i18n-utils.js"></script>
+</head>
+<body class="p-4 sm:p-6 md:p-8">
+
+    <!-- Loading Bar -->
+    <div id="loading-bar" class="loading-bar hidden">
+        <div class="loading-bar-progress" style="width: 0%">
+            <div class="loading-bar-indeterminate"></div>
+        </div>
+    </div>
+
+    <!-- Modern Simulation Loader -->
+    <div id="simulation-loader" class="fixed inset-0 bg-black/20 backdrop-blur-sm z-50 hidden">
+        <div class="flex flex-col items-center justify-center min-h-screen">
+            <div class="bg-white/10 backdrop-blur-md rounded-3xl p-8 border border-white/20 shadow-2xl">
+                <div class="flex flex-col items-center justify-center">
+                    <div class="dots-loader mb-6">
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                    </div>
+                    <p id="simulation-status" class="text-white font-semibold text-lg animate-pulse">
+                        Generazione campione sintetico in corso...
+                    </p>
+                    <p class="text-white/70 text-sm mt-2">
+                        Elaborazione intelligenza artificiale
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Old Page Loader (backup) -->
+    <div id="page-loader" class="page-loader hidden">
+        <div class="page-loader-content">
+            <div class="page-loader-logo">S</div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">SimuPoll</h2>
+            <p class="text-gray-600 mb-6">Caricamento in corso...</p>
+            <div class="wave-loader">
+                <div class="wave-dot"></div>
+                <div class="wave-dot"></div>
+                <div class="wave-dot"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Language Toggle -->
+    <div id="language-toggle">
+        <div class="lang-option active" data-lang="it">
+            <span class="flag-emoji">🇮🇹</span>
+            <span data-i18n="lang.italian">IT</span>
+        </div>
+        <div class="lang-option" data-lang="en">
+            <span class="flag-emoji">🇬🇧</span>
+            <span data-i18n="lang.english">EN</span>
+        </div>
+    </div>
+
+    <!-- VIEW 0: LANDING PAGE (NEW) -->
+    <div id="landing-view">
+        <!-- Navigation -->
+        <nav class="fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-md border-b border-gray-200 z-40">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 text-white flex items-center justify-center rounded-full text-xl font-bold">S</div>
+                        <span class="text-xl font-bold text-gray-800">SimuPoll</span>
+                    </div>
+                    <button onclick="showForm()" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                        Inizia Subito
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="pt-24 pb-12 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-6xl mx-auto text-center">
+                <div class="max-w-3xl mx-auto">
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 leading-tight">
+                        Testa il tuo prodotto <br>
+                        <span class="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                            in 10 minuti
+                        </span>
+                    </h1>
+                    <p class="text-xl text-gray-600 mb-8 leading-relaxed">
+                        SimuPoll usa l'intelligenza artificiale per simulare centinaia di consumatori reali. 
+                        Scopri cosa pensano del tuo prodotto prima di investire tempo e denaro.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                        <button onclick="showForm()" class="px-8 py-4 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-semibold text-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                            🚀 Testa il tuo prodotto gratis
+                        </button>
+                        <div class="flex items-center space-x-2 text-sm text-gray-500">
+                            <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                            </svg>
+                            <span>3 simulazioni gratuite • Nessuna registrazione • Risultati immediati</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Problem Section -->
+        <section class="py-12 px-4 sm:px-6 lg:px-8 bg-gray-50 reveal-on-scroll">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-4">
+                        Il costo di non testare prima
+                    </h2>
+                    <p class="text-lg text-gray-600">
+                        Ogni giorno imprenditori lanciano prodotti senza sapere cosa pensa davvero il mercato
+                    </p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                            ⏱️
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-2">8 settimane</h3>
+                        <p class="text-gray-600">Tempo medio per una ricerca di mercato tradizionale</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                            💰
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-2">€15.000+</h3>
+                        <p class="text-gray-600">Costo di focus group e sondaggi professionali</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                            🎯
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-2">1 sola chance</h3>
+                        <p class="text-gray-600">Spesso hai una sola opportunità di impressionare il mercato</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works Section -->
+        <section class="py-16 px-4 sm:px-6 lg:px-8 reveal-on-scroll">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-4">
+                        Come funziona SimuPoll
+                    </h2>
+                    <p class="text-lg text-gray-600">
+                        Dalla tua idea al report completo in 4 semplici passi
+                    </p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">1</div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Descrivi il prodotto</h3>
+                        <p class="text-gray-600 text-sm">Inserisci descrizione, target e mercato (2 minuti)</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">2</div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">AI genera i consumatori</h3>
+                        <p class="text-gray-600 text-sm">L'intelligenza artificiale crea profili realistici del tuo target (5-10 minuti)</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">3</div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Simulazione comportamentale</h3>
+                        <p class="text-gray-600 text-sm">Ogni "persona AI" valuta il prodotto come farebbe un consumatore reale</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">4</div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Report dettagliato</h3>
+                        <p class="text-gray-600 text-sm">Ricevi insights strategici e piano d'azione immediato</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- What You Get Section (EXPANDED) -->
+        <section class="py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-blue-50 to-purple-50 reveal-on-scroll">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-4" data-i18n="landing.what_you_get.title">
+                        Cosa ottieni nel report
+                    </h2>
+                    <p class="text-lg text-gray-600 mb-8" data-i18n="landing.what_you_get.subtitle">
+                        Un'analisi completa che ti dice esattamente cosa fare per migliorare il tuo prodotto
+                    </p>
+                </div>
+
+                <!-- Report Preview (Visual) -->
+                <div class="bg-white rounded-2xl shadow-xl overflow-hidden mb-12">
+                    <div class="bg-gradient-to-r from-blue-600 to-purple-600 p-6 text-white">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">S</div>
+                            <span class="font-semibold">Report SimuPoll</span>
+                        </div>
+                        <h3 class="text-xl font-bold">Crema Bio Anti-Età Premium</h3>
+                        <p class="text-blue-100">Analisi per Donne 35-55 • Italia • 50 profili simulati</p>
+                    </div>
+                    
+                    <div class="p-6">
+                        <!-- Key Metrics Preview -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <div class="text-center p-4 bg-gray-50 rounded-lg">
+                                <div class="text-3xl font-bold text-blue-600 mb-2">3.7<span class="text-lg text-gray-400">/5</span></div>
+                                <div class="text-sm font-semibold text-gray-700">Intenzione di Acquisto</div>
+                                <div class="text-xs text-gray-500 mt-1">Interesse buono ma migliorabile</div>
+                            </div>
+                            <div class="text-center p-4 bg-gray-50 rounded-lg">
+                                <div class="text-3xl font-bold text-green-600 mb-2">68<span class="text-lg text-gray-400">%</span></div>
+                                <div class="text-sm font-semibold text-gray-700">Consumatori Interessati</div>
+                                <div class="text-xs text-gray-500 mt-1">Voto 4-5 stelle al prodotto</div>
+                            </div>
+                            <div class="text-center p-4 bg-gray-50 rounded-lg">
+                                <div class="text-3xl font-bold text-yellow-600 mb-2">72<span class="text-lg text-gray-400">/100</span></div>
+                                <div class="text-sm font-semibold text-gray-700">Market Fit Score</div>
+                                <div class="text-xs text-gray-500 mt-1">Buone basi, focus su prezzo</div>
+                            </div>
+                        </div>
+
+                        <!-- Insights Preview -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <h4 class="font-semibold text-green-700 mb-3 flex items-center">
+                                    <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                                    Cosa piace ai consumatori
+                                </h4>
+                                <ul class="space-y-1 text-sm text-gray-600">
+                                    <li>• Ingredienti naturali e biologici</li>
+                                    <li>• Efficacia anti-età comprovata</li>
+                                    <li>• Brand affidabile nel settore bio</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-red-700 mb-3 flex items-center">
+                                    <span class="w-2 h-2 bg-red-500 rounded-full mr-2"></span>
+                                    Cosa frena l'acquisto
+                                </h4>
+                                <ul class="space-y-1 text-sm text-gray-600">
+                                    <li>• Prezzo percepito troppo alto (€45)</li>
+                                    <li>• Scetticismo su risultati promessi</li>
+                                    <li>• Manca prova gratuita o garanzia</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Action Items Preview -->
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                            <h4 class="font-semibold text-blue-800 mb-2 flex items-center">
+                                🎯 Azioni immediate consigliate
+                            </h4>
+                            <div class="text-sm text-blue-700 space-y-1">
+                                <div>• Introduci una versione "travel size" a €19 per testare</div>
+                                <div>• Aggiungi garanzia "soddisfatti o rimborsati 30gg"</div>
+                                <div>• Comunica meglio i risultati clinici nei primi 15 giorni</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Report Features Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mb-4">📊</div>
+                        <h3 class="font-semibold text-gray-900 mb-2">Intenzione di Acquisto</h3>
+                        <p class="text-gray-600 text-sm">Score preciso (1-5) su quanto il target è disposto a comprare il prodotto</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <div class="w-12 h-12 bg-green-100 text-green-600 rounded-lg flex items-center justify-center mb-4">👥</div>
+                        <h3 class="font-semibold text-gray-900 mb-2">Archetipi di Clienti</h3>
+                        <p class="text-gray-600 text-sm">3 profili principali di consumatori e come ciascuno reagisce al prodotto</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center mb-4">💬</div>
+                        <h3 class="font-semibold text-gray-900 mb-2">Temi e Barriere</h3>
+                        <p class="text-gray-600 text-sm">Cosa convince e cosa frena l'acquisto, con parole dei consumatori</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <div class="w-12 h-12 bg-yellow-100 text-yellow-600 rounded-lg flex items-center justify-center mb-4">🎯</div>
+                        <h3 class="font-semibold text-gray-900 mb-2">Piano d'Azione</h3>
+                        <p class="text-gray-600 text-sm">Azioni concrete immediate (1-2 settimane) e a medio termine (1-3 mesi)</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <div class="w-12 h-12 bg-red-100 text-red-600 rounded-lg flex items-center justify-center mb-4">⚠️</div>
+                        <h3 class="font-semibold text-gray-900 mb-2">Punti di Forza</h3>
+                        <p class="text-gray-600 text-sm">I vantaggi competitivi su cui puntare nella comunicazione</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center mb-4">📈</div>
+                        <h3 class="font-semibold text-gray-900 mb-2">Market Fit Score</h3>
+                        <p class="text-gray-600 text-sm">Quanto il prodotto è pronto per il lancio (0-100)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing/Beta Section -->
+        <section class="py-16 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto text-center">
+                <div class="bg-white rounded-2xl shadow-xl p-8 border-2 border-blue-200">
+                    <div class="mb-6">
+                        <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-semibold">BETA GRATUITA</span>
+                    </div>
+                    <h2 class="text-3xl font-bold text-gray-900 mb-4">Prova SimuPoll gratuitamente</h2>
+                    <p class="text-lg text-gray-600 mb-8">
+                        Perfetto per validare le tue idee prima di investire in ricerche più costose
+                    </p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="flex items-center space-x-3">
+                            <svg class="w-6 h-6 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                            </svg>
+                            <span class="text-gray-700">3 simulazioni gratuite</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <svg class="w-6 h-6 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                            </svg>
+                            <span class="text-gray-700">Nessuna registrazione</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <svg class="w-6 h-6 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                            </svg>
+                            <span class="text-gray-700">Report completo</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showForm()" class="px-8 py-4 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-semibold text-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                        🚀 Inizia la tua prima simulazione
+                    </button>
+                    
+                    <p class="text-sm text-gray-500 mt-4">
+                        Risultati in 10 minuti • Nessun costo nascosto
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section class="py-16 px-4 sm:px-6 lg:px-8 bg-gray-50">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-4">Domande frequenti</h2>
+                    <p class="text-lg text-gray-600">Tutto quello che devi sapere su SimuPoll</p>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="bg-white rounded-xl p-6 shadow-md">
+                        <h3 class="font-semibold text-gray-900 mb-2">Come funziona l'intelligenza artificiale?</h3>
+                        <p class="text-gray-600">SimuPoll crea profili di consumatori virtuali con caratteristiche demografiche e psicografiche realistiche del tuo target. Ogni "persona AI" valuta il prodotto considerando i propri valori, età, reddito e preferenze, proprio come farebbe un consumatore reale.</p>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-6 shadow-md">
+                        <h3 class="font-semibold text-gray-900 mb-2">Quanto sono affidabili i risultati?</h3>
+                        <p class="text-gray-600">I risultati sono indicativi e perfetti per la validazione iniziale di concept. SimuPoll usa metodologie scientifiche validate per convertire risposte naturali in punteggi Likert. Consigliamo di integrare sempre con test su consumatori reali per decisioni finali.</p>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-6 shadow-md">
+                        <h3 class="font-semibold text-gray-900 mb-2">Quanto tempo ci vuole per avere i risultati?</h3>
+                        <p class="text-gray-600">Circa 5-10 minuti dopo aver compilato il form. L'AI ha bisogno di tempo per generare i profili dei consumatori, simulare le loro risposte e analizzare i risultati qualitativi.</p>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-6 shadow-md">
+                        <h3 class="font-semibold text-gray-900 mb-2">Posso testare qualsiasi tipo di prodotto?</h3>
+                        <p class="text-gray-600">Sì, SimuPoll funziona con prodotti fisici, servizi, app digitali e qualsiasi concept che ha un target definito. Il sistema si adatta automaticamente al settore (es: farmacia, tech, food) per generare profili più accurati.</p>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-6 shadow-md">
+                        <h3 class="font-semibold text-gray-900 mb-2">È davvero gratis?</h3>
+                        <p class="text-gray-600">Sì, durante la fase beta puoi fare 3 simulazioni complete gratuitamente, senza registrazione. Ogni simulazione include il report completo con insights strategici e piano d'azione.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final CTA -->
+        <section class="py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-blue-600 to-purple-600">
+            <div class="max-w-4xl mx-auto text-center text-white">
+                <h2 class="text-3xl sm:text-4xl font-bold mb-6">
+                    Pronto a testare la tua idea?
+                </h2>
+                <p class="text-xl mb-8 text-blue-100">
+                    Non aspettare 8 settimane e €15.000. Scopri cosa pensa il mercato in 10 minuti.
+                </p>
+                <button onclick="showForm()" class="px-10 py-4 bg-white text-blue-600 rounded-xl hover:bg-gray-100 transition-colors font-bold text-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                    🚀 Inizia ora gratuitamente
+                </button>
+                <p class="text-sm text-blue-200 mt-4">
+                    3 simulazioni gratis • Risultati in 10 minuti • Nessuna carta di credito richiesta
+                </p>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-8 px-4 sm:px-6 lg:px-8 bg-gray-800">
+            <div class="max-w-6xl mx-auto text-center text-gray-400">
+                <div class="flex items-center justify-center space-x-3 mb-4">
+                    <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 text-white flex items-center justify-center rounded-full text-lg font-bold">S</div>
+                    <span class="text-lg font-bold text-white">SimuPoll</span>
+                </div>
+                <p class="text-sm">
+                    Ricerca di mercato con intelligenza artificiale • Made in Italy 🇮🇹
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- VIEW 1: FORM CONTAINER -->
+    <div id="form-view" class="hidden">
+        <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-lg">
+            <div class="p-6 sm:p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 bg-blue-500 text-white flex items-center justify-center rounded-full text-2xl font-bold">S</div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-800" data-i18n="form.title">SimuPoll - Nuova Ricerca</h1>
+                            <p class="text-gray-500" data-i18n="form.subtitle">Compila i campi per avviare la simulazione di mercato.</p>
+                        </div>
+                    </div>
+                    <button onclick="showLanding()" class="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors flex items-center space-x-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        <span>Indietro</span>
+                    </button>
+                </div>
+                <hr class="my-6">
+
+                <form id="research-form" class="space-y-6">
+                    <div>
+                        <label for="product_description" class="block text-sm font-medium text-gray-700 mb-2" data-i18n="form.product_label">1. Descrizione Prodotto</label>
+                        <textarea id="product_description" rows="4" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" data-i18n-placeholder="form.product_placeholder"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div><label for="target_universe" class="block text-sm font-medium text-gray-700" data-i18n="form.target_label">2. Target di Riferimento</label><input type="text" id="target_universe" class="mt-1 block w-full p-3 border border-gray-300 rounded-lg" data-i18n-placeholder="form.target_placeholder"></div>
+                        <div><label for="market" class="block text-sm font-medium text-gray-700" data-i18n="form.market_label">3. Mercato Geografico</label><select id="market" class="mt-1 block w-full p-3 border border-gray-300 bg-white rounded-lg"><option>Italia</option><option>UK</option><option>USA</option></select></div>
+                        <div><label for="language" class="block text-sm font-medium text-gray-700" data-i18n="form.language_label">4. Lingua Risposte</label><select id="language" class="mt-1 block w-full p-3 border border-gray-300 bg-white rounded-lg"><option value="it" data-i18n="form.language_italian">Italiano</option><option value="en" data-i18n="form.language_english">English</option></select></div>
+                        <div><label for="n_simulations" class="block text-sm font-medium text-gray-700" data-i18n="form.simulations_label">5. N. Simulazioni (Opz.)</label><input type="number" id="n_simulations" class="mt-1 block w-full p-3 border border-gray-300 rounded-lg" data-i18n-placeholder="form.simulations_placeholder" value="10"></div>
+                    </div>
+                    
+                    <div><label for="custom_question" class="block text-sm font-medium text-gray-700" data-i18n="form.question_label">6. Domanda (Opz.)</label><input type="text" id="custom_question" class="mt-1 block w-full p-3 border border-gray-300 rounded-lg" data-i18n-placeholder="form.question_placeholder"></div>
+
+                     <div id="error-message" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg relative" role="alert">
+                        <strong class="font-bold" data-i18n="form.error_title">Errore!</strong>
+                        <span class="block sm:inline" id="error-text">Qualcosa è andato storto.</span>
+                    </div>
+
+                    <div class="pt-4 text-right"><button type="submit" id="submit-button" class="inline-flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700"><span id="button-text" data-i18n="form.submit_button">Avvia Simulazione</span><div id="spinner" class="hidden ml-3"></div></button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW 2: REPORT CONTAINER (Initially hidden) -->
+    <div id="report-view" class="hidden">
+        <div class="max-w-7xl mx-auto">
+            <header class="mb-8">
+                <div class="flex items-center space-x-4 mb-4"><div class="w-12 h-12 bg-blue-500 text-white flex items-center justify-center rounded-full text-2xl font-bold">S</div><div><h1 class="text-3xl font-bold text-gray-900" data-i18n="report.title">Report di Mercato SimuPoll</h1><p class="text-gray-500" data-i18n="report.subtitle">Analisi dell'intenzione di acquisto per il prodotto testato</p></div></div>
+                
+                <!-- Sezione Come Funziona -->
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
+                    <h2 class="text-xl font-bold text-blue-900 mb-4" data-i18n="report.how_it_works.title">🧠 Come funziona questo studio</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <h3 class="font-semibold text-blue-800 mb-2" data-i18n="report.how_it_works.synthetic_consumers">• Consumatori Sintetici AI</h3>
+                            <p class="text-sm text-blue-700" data-i18n="report.how_it_works.synthetic_desc">Abbiamo creato profili di consumatori virtuali con caratteristiche demografiche e psicografiche realistiche del tuo target.</p>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-blue-800 mb-2" data-i18n="report.how_it_works.behavioral_sim">• Simulazione Comportamentale</h3>
+                            <p class="text-sm text-blue-700" data-i18n="report.how_it_works.behavioral_desc">Ogni "persona AI" ha valutato il prodotto come farebbe un consumatore reale, considerando i propri valori e preferenze.</p>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-blue-800 mb-2" data-i18n="report.how_it_works.ssr_method">• Metodologia SSR</h3>
+                            <p class="text-sm text-blue-700" data-i18n="report.how_it_works.ssr_desc">Usiamo la Semantic Similarity Rating per convertire risposte naturali in punteggi Likert affidabili (1-5).</p>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-blue-800 mb-2" data-i18n="report.how_it_works.qual_analysis">• Analisi Qualitativa</h3>
+                            <p class="text-sm text-blue-700" data-i18n="report.how_it_works.qual_desc">Identifichiamo automaticamente temi ricorrenti, barriere e opportunità dalle risposte dei consumatori virtuali.</p>
+                        </div>
+                    </div>
+                    <div class="bg-blue-100 p-3 rounded border-l-4 border-blue-400">
+                        <p class="text-sm text-blue-800"><strong data-i18n="report.disclaimer.title">Disclaimer:</strong> <span data-i18n="report.disclaimer.text">Questo studio usa intelligenza artificiale per simulare una base consumatori con caratteristiche demografiche realistiche. I risultati sono indicativi e vanno integrati con ricerche su consumatori reali.</span></p>
+                    </div>
+                </div>
+
+                <!-- Language Selector -->
+                <div class="mb-6 flex items-center justify-between bg-gray-50 p-3 rounded-lg border border-gray-200">
+                    <div class="text-sm text-gray-600">
+                        <strong data-i18n="header.language">Lingua</strong>
+                    </div>
+                    <select id="language-selector" class="px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 cursor-pointer transition-colors">
+                        <option value="it" data-i18n-value="header.italian">Italiano</option>
+                        <option value="en" data-i18n-value="header.english">English</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center">
+                    <div class="text-sm text-gray-500 mb-4 sm:mb-0"><strong data-i18n="report.date_label">Data Report:</strong> <span id="report-date"></span> &nbsp;|&nbsp; <strong data-i18n="report.simulations_label">N. Simulazioni:</strong> <span id="report-simulations"></span></div>
+                    <div id="report-actions" class="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-3">
+                        <button id="new-research-button" class="secondary inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                            <span data-i18n="report.new_research">Nuova Ricerca</span>
+                        </button>
+                        
+                        <!-- Dashboard button (shown only for ≤50 profiles) -->
+                        <button id="view-dashboard-btn" onclick="openDashboard()" class="hidden inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-md border-2 border-indigo-500 hover:border-indigo-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                            </svg>
+                            <span data-i18n="report.view_dashboard">View Profiles Dashboard</span>
+                        </button>
+                        
+                        <!-- Dashboard limit message (shown only for >50 profiles) -->
+                        <div id="dashboard-limit-msg" class="hidden flex items-center text-sm text-gray-500 bg-gray-50 px-3 py-2 rounded-lg border" title="" data-tooltip="">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span id="dashboard-limit-text"></span>
+                        </div>
+                        
+                        <!-- CSV Export button (always shown) -->
+                        <button onclick="exportToCSV(event)" class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 transition-colors shadow-md">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            <span data-i18n="report.export_csv">Esporta CSV</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200 mb-8">
+                <h2 class="text-xl font-bold text-gray-800 mb-4" data-i18n="report.strategic_summary.title">📊 Sintesi Strategica</h2>
+                <p class="text-sm text-gray-600 mb-6"><strong data-i18n="report.strategic_summary.intro_bold">In parole semplici:</strong> <span data-i18n="report.strategic_summary.intro_text">Cosa hanno pensato i consumatori virtuali del tuo prodotto e cosa dovresti fare per migliorare.</span></p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="font-semibold text-green-700 mb-2" data-i18n="report.strategic_summary.strengths_title">✅ COSA PIACE AI CONSUMATORI</h3>
+                        <ul id="strengths-list" class="list-disc list-inside space-y-2 text-gray-700"></ul>
+                        <p class="text-xs text-gray-500 mt-3"><em data-i18n="report.strategic_summary.strengths_note">Questi sono i tuoi vantaggi competitivi da sfruttare</em></p>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-red-700 mb-2" data-i18n="report.strategic_summary.barriers_title">⚠️ COSA FRENA L'ACQUISTO</h3>
+                        <ul id="barriers-list" class="list-disc list-inside space-y-2 text-gray-700"></ul>
+                        <p class="text-xs text-gray-500 mt-3"><em data-i18n="report.strategic_summary.barriers_note">Questi ostacoli devono essere risolti per vendere di più</em></p>
+                    </div>
+                </div>
+                <div class="mt-6 pt-4 border-t">
+                    <h3 class="font-semibold text-blue-700 mb-2" data-i18n="report.strategic_summary.actions_title">🎯 AZIONI CONSIGLIATE</h3>
+                    <ul id="recommendations-list" class="list-disc list-inside space-y-2 text-gray-700"></ul>
+                    <p class="text-xs text-gray-500 mt-3"><em data-i18n="report.strategic_summary.actions_note">Passi concreti per migliorare l'attrattività del prodotto</em></p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <div class="metric-card text-center">
+                    <h3 class="text-lg font-semibold text-gray-600" data-i18n="report.metrics.pi.title">🎯 Intenzione di Acquisto</h3>
+                    <p id="mean-pi" class="text-5xl font-bold my-2 metric-value">
+                        <span id="pi-emoji">🟡</span> <span id="pi-value">0.00</span> <span class="text-2xl text-gray-400">/ 5</span>
+                    </p>
+                    <p id="pi-label" class="text-sm font-semibold">MEDIO-BASSO</p>
+                    <p class="text-xs text-gray-500 mt-2" data-i18n="report.metrics.pi.desc">In parole semplici: quanto i consumatori sono interessati a comprare</p>
+                </div>
+
+                <div class="metric-card text-center">
+                    <h3 class="text-lg font-semibold text-gray-600" data-i18n="report.metrics.market_fit.title">📈 Adattamento al Mercato</h3>
+                    <p id="mfs-score" class="text-5xl font-bold my-2 metric-value">
+                        <span id="mfs-emoji">🟡</span> <span id="mfs-value">0</span> <span class="text-2xl text-gray-400">/ 100</span>
+                    </p>
+                    <p id="mfs-label" class="text-sm font-semibold">INSUFFICIENTE</p>
+                    <p class="text-xs text-gray-500 mt-2" data-i18n="report.metrics.market_fit.desc">In parole semplici: quanto il prodotto è pronto per il mercato</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 xl:grid-cols-5 gap-8 mb-8">
+                <div class="xl:col-span-3 bg-white p-6 rounded-2xl shadow-md border">
+                    <h2 class="text-xl font-bold text-gray-800 mb-2" data-i18n="report.individual_ratings.title">📊 Come hanno valutato il prodotto</h2>
+                    <p class="text-sm text-gray-600 mb-4"><strong>In parole semplici:</strong> Distribuzione dei voti da 1 (non lo compro) a 5 (lo compro subito)</p>
+                    <div class="relative h-80 w-full">
+                        <canvas id="purchaseIntentChart"></canvas>
+                    </div>
+                </div>
+                <div class="xl:col-span-2 bg-white p-6 rounded-2xl shadow-md border">
+                    <h2 class="text-xl font-bold text-gray-800 mb-2" data-i18n="report.themes.title">💬 Parole chiave ricorrenti</h2>
+                    <p class="text-sm text-gray-600 mb-4"><strong>Temi ricorrenti:</strong> Le parole e i concetti più frequenti nelle risposte dei consumatori</p>
+                    <div class="space-y-4">
+                        <div>
+                            <h3 class="font-semibold text-green-700 mb-2" data-i18n="report.themes.pros">👍 Cosa li convince</h3>
+                            <div id="pro-reasons" class="flex flex-wrap gap-2"></div>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-red-700 mb-2" data-i18n="report.themes.cons">👎 Cosa li preoccupa</h3>
+                            <div id="con-reasons" class="flex flex-wrap gap-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white p-6 rounded-2xl shadow-md border mb-8">
+                <h2 class="text-xl font-bold text-gray-800 mb-2" data-i18n="report.archetypes.title">👥 Profili dei potenziali clienti</h2>
+                <p class="text-sm text-gray-600 mb-4" data-i18n="report.archetypes.desc"><strong>In parole semplici:</strong> I 3 tipi principali di consumatori nel tuo target e come reagiscono al prodotto</p>
+                <div id="archetypes-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+
+            <!-- Sezione Cosa Fare Ora -->
+            <div class="bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-lg p-6 mb-8">
+                <h2 class="text-xl font-bold text-green-900 mb-4" data-i18n="report.action_plan.title">🚀 Cosa fare ora - Piano d'azione</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-4 rounded-lg border border-green-200">
+                        <h3 class="font-bold text-green-800 mb-3" data-i18n="report.action_plan.immediate">⚡ AZIONI IMMEDIATE (1-2 settimane)</h3>
+                        <ul id="quick-wins" class="space-y-2 text-sm">
+                            <li class="flex items-start"><span class="text-green-600 mr-2">•</span>Rivedi il prezzo basandoti sui feedback negativi</li>
+                            <li class="flex items-start"><span class="text-green-600 mr-2">•</span>Crea contenuti che evidenziano i punti di forza</li>
+                            <li class="flex items-start"><span class="text-green-600 mr-2">•</span>Testa il prodotto con 5-10 clienti reali</li>
+                        </ul>
+                        <p class="text-xs text-green-600 mt-3 font-semibold" data-i18n="report.action_plan.cost_impact_low_high">Costo: Basso | Impatto: Alto</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg border border-blue-200">
+                        <h3 class="font-bold text-blue-800 mb-3" data-i18n="report.action_plan.medium_term">📈 AZIONI A MEDIO TERMINE (1-3 mesi)</h3>
+                        <ul id="medium-term" class="space-y-2 text-sm">
+                            <li class="flex items-start"><span class="text-blue-600 mr-2">•</span>Conduci focus group con il target principale</li>
+                            <li class="flex items-start"><span class="text-blue-600 mr-2">•</span>Sviluppa varianti del prodotto per diversi segmenti</li>
+                            <li class="flex items-start"><span class="text-blue-600 mr-2">•</span>Crea campagna marketing mirata per ogni archetipo</li>
+                        </ul>
+                        <p class="text-xs text-blue-600 mt-3 font-semibold" data-i18n="report.action_plan.cost_impact_medium_high">Costo: Medio | Impatto: Molto Alto</p>
+                    </div>
+                </div>
+                <div class="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                    <h4 class="font-semibold text-yellow-800 mb-2" data-i18n="report.action_plan.priority_title">💡 Priorità assoluta basata sui risultati:</h4>
+                    <p id="top-priority" class="text-sm text-yellow-700">I risultati mostrano bassa intenzione d'acquisto. Focus immediato su: <strong>comprensione delle barriere di prezzo e comunicazione dei benefici</strong></p>
+                </div>
+            </div>
+
+            <!-- Sezione Limitazioni -->
+            <div class="bg-gray-50 border border-gray-200 rounded-lg p-6 mb-8">
+                <h2 class="text-xl font-bold text-gray-800 mb-4" data-i18n="report.limitations.title">⚠️ Limitazioni di questo studio</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <h3 class="font-semibold text-gray-700 mb-2" data-i18n="report.limitations.research_type">🔬 Tipo di ricerca</h3>
+                        <p class="text-sm text-gray-600" data-i18n="report.limitations.research_desc">Studio preliminare con intelligenza artificiale. Non sostituisce la ricerca con consumatori reali.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-700 mb-2" data-i18n="report.limitations.ideal_for">✅ Ideale per</h3>
+                        <ul class="text-sm text-gray-600 list-disc list-inside">
+                            <li data-i18n="report.limitations.concept_validation">Validazione rapida concept</li>
+                            <li data-i18n="report.limitations.initial_testing">Testing di idee iniziali</li>
+                            <li data-i18n="report.limitations.strategic_brainstorming">Brainstorming strategico</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-700 mb-2" data-i18n="report.limitations.integrate_with">🔄 Da integrare con</h3>
+                        <ul class="text-sm text-gray-600 list-disc list-inside">
+                            <li data-i18n="report.limitations.qualitative_interviews">Interviste qualitative</li>
+                            <li data-i18n="report.limitations.real_market_test">Test di mercato reale</li>
+                            <li data-i18n="report.limitations.quantitative_surveys">Sondaggi quantitativi</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="mt-4 p-3 bg-blue-100 border border-blue-300 rounded">
+                    <p class="text-sm text-blue-800" data-i18n="report.limitations.recommendation"><strong>Raccomandazione:</strong> Usa questi risultati come punto di partenza per progettare ricerche più approfondite con il tuo target reale.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- POPULATION UNIVERSE SECTION -->
+        <div id="population-universe-section" class="hidden max-w-7xl mx-auto mt-8 px-4 pb-12">
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-1">Population Universe</h3>
+                <p class="text-sm text-gray-500 mb-6">Composizione demografica del campione simulato</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-gray-50 rounded-xl p-4">
+                        <h4 class="text-sm font-semibold text-gray-700 mb-3">Distribuzione per Età</h4>
+                        <div class="relative h-48">
+                            <canvas id="ageChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-4">
+                        <h4 class="text-sm font-semibold text-gray-700 mb-3">Distribuzione per Genere</h4>
+                        <div class="relative h-48">
+                            <canvas id="genderChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-4">
+                        <h4 class="text-sm font-semibold text-gray-700 mb-3">Distribuzione per Reddito</h4>
+                        <div class="relative h-48">
+                            <canvas id="incomeChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-4">
+                        <h4 class="text-sm font-semibold text-gray-700 mb-3">Rating Medio per Fascia d'Età</h4>
+                        <div class="relative h-48">
+                            <canvas id="ratingByAgeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-xl p-4">
+                    <h4 class="text-sm font-semibold text-gray-700 mb-3">Distribuzione Geografica del Campione</h4>
+                    <div id="geo-map-container" class="relative" style="height: 400px;">
+                        <svg id="geo-map" class="w-full h-full"></svg>
+                        <div id="map-tooltip" class="hidden absolute bg-gray-900 text-white text-xs px-3 py-2 rounded-lg pointer-events-none shadow-lg" style="z-index:10;"></div>
+                    </div>
+                    <div id="map-legend" class="flex flex-wrap gap-2 mt-3 text-xs text-gray-600"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === VIEW NAVIGATION ===
+        function showLanding() {
+            document.getElementById('landing-view').classList.remove('hidden');
+            document.getElementById('form-view').classList.add('hidden');
+            document.getElementById('report-view').classList.add('hidden');
+        }
+
+        function showForm() {
+            document.getElementById('landing-view').classList.add('hidden');
+            document.getElementById('form-view').classList.remove('hidden');
+            document.getElementById('report-view').classList.add('hidden');
+            
+            // Scroll to top when showing form
+            window.scrollTo(0, 0);
+        }
+
+        function showReport() {
+            document.getElementById('landing-view').classList.add('hidden');
+            document.getElementById('form-view').classList.add('hidden');
+            document.getElementById('report-view').classList.remove('hidden');
+            
+            // Scroll to top when showing report
+            window.scrollTo(0, 0);
+        }
+        
+        // === LANDING PAGE ANIMATIONS ===
+        function initLandingAnimations() {
+            // Scroll reveal animation
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                    }
+                });
+            }, observerOptions);
+            
+            // Observe all elements with reveal-on-scroll class
+            document.querySelectorAll('.reveal-on-scroll').forEach(el => {
+                observer.observe(el);
+            });
+        }
+
+        // === TRANSLATIONS DICTIONARY ===
+        const translations = {
+            it: {
+                'lang.italian': 'IT',
+                'lang.english': 'EN',
+                'form.title': 'SimuPoll - Nuova Ricerca',
+                'form.subtitle': 'Compila i campi per avviare la simulazione di mercato.',
+                'form.product_label': '1. Descrizione Prodotto',
+                'form.product_placeholder': 'Descrivi dettagliatamente il prodotto che vuoi testare (es: Crema corpo idratante con ingredienti 100% biologici, texture leggera, profumo delicato, prezzo €15,99)',
+                'form.target_label': '2. Target di Riferimento',
+                'form.target_placeholder': 'Es: "Mamme 25-40 attente al bio"',
+                'form.market_label': '3. Mercato Geografico',
+                'form.language_label': '4. Lingua Risposte',
+                'form.language_italian': 'Italiano',
+                'form.language_english': 'English',
+                'form.simulations_label': '5. N. Simulazioni (Opz.)',
+                'form.simulations_placeholder': 'Default: 10',
+                'form.question_label': '6. Domanda (Opz.)',
+                'form.question_placeholder': 'Default: "Quanto saresti propenso ad acquistare questo prodotto?"',
+                'form.error_title': 'Errore!',
+                'form.submit_button': 'Avvia Simulazione',
+                'form.loading.sending': 'Invio richiesta al backend...',
+                'form.loading.processing': 'Elaborazione...',
+                'report.title': 'Report di Mercato SimuPoll',
+                'report.subtitle': 'Analisi dell\'intenzione di acquisto per il prodotto testato',
+                'report.how_it_works.title': '🧠 Come funziona questo studio',
+                'report.how_it_works.synthetic_consumers': '• Consumatori Sintetici AI',
+                'report.how_it_works.synthetic_desc': 'Abbiamo creato profili di consumatori virtuali con caratteristiche demografiche e psicografiche realistiche del tuo target.',
+                'report.how_it_works.behavioral_sim': '• Simulazione Comportamentale',
+                'report.how_it_works.behavioral_desc': 'Ogni "persona AI" ha valutato il prodotto come farebbe un consumatore reale, considerando i propri valori e preferenze.',
+                'report.how_it_works.ssr_method': '• Metodologia SSR',
+                'report.how_it_works.ssr_desc': 'Usiamo la Semantic Similarity Rating per convertire risposte naturali in punteggi Likert affidabili (1-5).',
+                'report.how_it_works.qual_analysis': '• Analisi Qualitativa',
+                'report.how_it_works.qual_desc': 'Identifichiamo automaticamente temi ricorrenti, barriere e opportunità dalle risposte dei consumatori virtuali.',
+                'report.disclaimer.title': 'Disclaimer:',
+                'report.disclaimer.text': 'Questo studio usa intelligenza artificiale per simulare una base consumatori con caratteristiche demografiche realistiche. I risultati sono indicativi e vanno integrati con ricerche su consumatori reali.',
+                'report.date_label': 'Data Report:',
+                'report.simulations_label': 'N. Simulazioni:',
+                'report.new_research': 'Nuova Ricerca',
+                'report.export_csv': 'Esporta CSV',
+                'report.view_dashboard': 'View Profiles Dashboard',
+                'report.dashboard_limit': 'Dashboard non disponibile ({count} profili > limite 50)',
+                'report.dashboard_limit_tip': 'La dashboard interattiva è ottimizzata per l\'esplorazione di campioni più piccoli. Usa l\'export CSV per l\'analisi statistica di dataset più grandi.',
+                'report.strategic_summary.title': '📊 Sintesi Strategica',
+                'report.strategic_summary.intro_bold': 'In parole semplici:',
+                'report.strategic_summary.intro_text': 'Cosa hanno pensato i consumatori virtuali del tuo prodotto e cosa dovresti fare per migliorare.',
+                'report.strategic_summary.strengths_title': '✅ COSA PIACE AI CONSUMATORI',
+                'report.strategic_summary.strengths_note': 'Questi sono i tuoi vantaggi competitivi da sfruttare',
+                'report.strategic_summary.barriers_title': '⚠️ COSA FRENA L\'ACQUISTO',
+                'report.strategic_summary.barriers_note': 'Questi ostacoli devono essere risolti per vendere di più',
+                'report.strategic_summary.actions_title': '🎯 AZIONI CONSIGLIATE',
+                'report.strategic_summary.actions_note': 'Passi concreti per migliorare l\'attrattività del prodotto',
+                'report.metrics.pi.title': '🎯 Intenzione di Acquisto',
+                'report.metrics.pi.desc': 'In parole semplici: quanto i consumatori sono interessati a comprare',
+                'report.metrics.enthusiasts.title': '🔥 Consumatori Entusiasti',
+                'report.metrics.enthusiasts.desc': 'In parole semplici: quanti darebbero 4 o 5 stelle al prodotto',
+                'report.metrics.market_fit.title': '📈 Adattamento al Mercato',
+                'report.metrics.market_fit.desc': 'In parole semplici: quanto il prodotto è pronto per il mercato',
+                // Metric status labels
+                'metrics.status.low': 'BASSO',
+                'metrics.status.medium_low': 'MEDIO-BASSO', 
+                'metrics.status.good': 'BUONO',
+                'metrics.status.excellent': 'OTTIMO',
+                'metrics.status.critical': 'CRITICO',
+                'metrics.status.improvable': 'MIGLIORABILE',
+                'metrics.status.insufficient': 'INSUFFICIENTE',
+                // Validation messages
+                'validation.product_required': 'La descrizione del prodotto è obbligatoria.',
+                'validation.target_required': 'Il target di riferimento è obbligatorio.',
+                'export.no_data': 'Nessun dato da esportare.',
+                'export.success': 'Dataset esportato:',
+                // Landing page
+                'landing.nav.start': 'Inizia Subito',
+                'landing.hero.title': 'Testa il tuo prodotto <br><span class="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">in 10 minuti</span>',
+                'landing.hero.subtitle': 'SimuPoll usa l\'intelligenza artificiale per simulare centinaia di consumatori reali. Scopri cosa pensano del tuo prodotto prima di investire tempo e denaro.',
+                'landing.cta.primary': '🚀 Testa il tuo prodotto gratis',
+                'landing.cta.secondary': '3 simulazioni gratuite • Nessuna registrazione • Risultati immediati',
+                'landing.problem.title': 'Il costo di non testare prima',
+                'landing.problem.subtitle': 'Ogni giorno imprenditori lanciano prodotti senza sapere cosa pensa davvero il mercato',
+                // Dynamic content
+                'report.results_show': 'I risultati mostrano',
+                'report.intent_focus': 'intenzione d\'acquisto. Focus immediato su:',
+                'archetype.represent': 'Rappresentano il',
+                'archetype.market': 'del mercato',
+                'archetype.interest': 'Interesse medio:',
+                // Chart translations
+                'chart.individual_rating': 'Rating Individuale',
+                'chart.y_axis': 'Rating Propensione all\'Acquisto (1-5)',
+                'chart.x_axis': 'Respondenti (ID)',
+                'chart.tooltip.profession': 'Professione',
+                'chart.tooltip.region': 'Regione',
+                'chart.tooltip.attitude': 'Atteggiamento',
+                'chart.tooltip.age_suffix': 'a',
+                // Report sections
+                'report.themes.title': '💬 Parole chiave ricorrenti',
+
+                'report.themes.pros': '👍 Cosa li convince',
+                'report.themes.cons': '👎 Cosa li preoccupa',
+                'report.archetypes.title': '👥 Profili dei potenziali clienti',
+                'report.archetypes.desc': '<strong>In parole semplici:</strong> I 3 tipi principali di consumatori nel tuo target e come reagiscono al prodotto',
+                'report.action_plan.title': '🚀 Cosa fare ora - Piano d\'azione',
+                'report.action_plan.immediate': '⚡ AZIONI IMMEDIATE (1-2 settimane)',
+                'report.action_plan.medium_term': '📈 AZIONI A MEDIO TERMINE (1-3 mesi)',
+                'report.action_plan.cost_impact_low_high': 'Costo: Basso | Impatto: Alto',
+                'report.action_plan.cost_impact_medium_high': 'Costo: Medio | Impatto: Molto Alto',
+                'report.action_plan.priority_title': '💡 Priorità assoluta basata sui risultati:',
+                // Limitations section
+                'report.limitations.title': '⚠️ Limitazioni di questo studio',
+                'report.limitations.research_type': '🔬 Tipo di ricerca',
+                'report.limitations.research_desc': 'Studio preliminare con intelligenza artificiale. Non sostituisce la ricerca con consumatori reali.',
+                'report.limitations.ideal_for': '✅ Ideale per',
+                'report.limitations.concept_validation': 'Validazione rapida concept',
+                'report.limitations.initial_testing': 'Testing di idee iniziali',
+                'report.limitations.strategic_brainstorming': 'Brainstorming strategico',
+                'report.limitations.integrate_with': '🔄 Da integrare con',
+                'report.limitations.qualitative_interviews': 'Interviste qualitative',
+                'report.limitations.real_market_test': 'Test di mercato reale',
+                'report.limitations.quantitative_surveys': 'Sondaggi quantitativi',
+                'report.limitations.recommendation': '<strong>Raccomandazione:</strong> Usa questi risultati come punto di partenza per progettare ricerche più approfondite con il tuo target reale.',
+                // Individual ratings section
+                'report.individual_ratings.title': '📊 Come hanno valutato il prodotto',
+                // Landing page
+                'landing.hero.title': 'Testa il tuo prodotto in 10 minuti',
+                'landing.hero.subtitle': 'SimuPoll usa l\'intelligenza artificiale per simulare centinaia di consumatori reali. Scopri cosa pensano del tuo prodotto prima di investire tempo e denaro.',
+                'landing.cta.primary': '🚀 Testa il tuo prodotto gratis',
+                'landing.cta.secondary': '3 simulazioni gratuite • Nessuna registrazione • Risultati immediati',
+                'landing.nav.start': 'Inizia Subito',
+                'landing.problem.title': 'Il costo di non testare prima',
+                'landing.problem.subtitle': 'Ogni giorno imprenditori lanciano prodotti senza sapere cosa pensa davvero il mercato'
+            },
+            en: {
+                'lang.italian': 'IT',
+                'lang.english': 'EN',
+                'form.title': 'SimuPoll - New Research',
+                'form.subtitle': 'Fill in the fields to start the market simulation.',
+                'form.product_label': '1. Product Description',
+                'form.product_placeholder': 'Describe in detail the product you want to test (e.g., Moisturizing body cream with 100% organic ingredients, light texture, delicate scent, price €15.99)',
+                'form.target_label': '2. Target Audience',
+                'form.target_placeholder': 'E.g., "Moms 25-40 focused on organic"',
+                'form.market_label': '3. Geographic Market',
+                'form.language_label': '4. Response Language',
+                'form.language_italian': 'Italian',
+                'form.language_english': 'English',
+                'form.simulations_label': '5. N. Simulations (Opt.)',
+                'form.simulations_placeholder': 'Default: 10',
+                'form.question_label': '6. Question (Opt.)',
+                'form.question_placeholder': 'Default: "How likely would you be to purchase this product?"',
+                'form.error_title': 'Error!',
+                'form.submit_button': 'Start Simulation',
+                'form.loading.sending': 'Sending request to backend...',
+                'form.loading.processing': 'Processing...',
+                'report.title': 'SimuPoll Market Report',
+                'report.subtitle': 'Purchase intention analysis for the tested product',
+                'report.how_it_works.title': '🧠 How this study works',
+                'report.how_it_works.synthetic_consumers': '• AI Synthetic Consumers',
+                'report.how_it_works.synthetic_desc': 'We created virtual consumer profiles with realistic demographic and psychographic characteristics of your target.',
+                'report.how_it_works.behavioral_sim': '• Behavioral Simulation',
+                'report.how_it_works.behavioral_desc': 'Each "AI persona" evaluated the product as a real consumer would, considering their own values and preferences.',
+                'report.how_it_works.ssr_method': '• SSR Methodology',
+                'report.how_it_works.ssr_desc': 'We use Semantic Similarity Rating to convert natural responses into reliable Likert scores (1-5).',
+                'report.how_it_works.qual_analysis': '• Qualitative Analysis',
+                'report.how_it_works.qual_desc': 'We automatically identify recurring themes, barriers and opportunities from virtual consumer responses.',
+                'report.disclaimer.title': 'Disclaimer:',
+                'report.disclaimer.text': 'This study uses artificial intelligence to simulate a consumer base with realistic demographic characteristics. Results are indicative and should be integrated with real consumer research.',
+                'report.date_label': 'Report Date:',
+                'report.simulations_label': 'N. Simulations:',
+                'report.new_research': 'New Research',
+                'report.export_csv': 'Export CSV',
+                'report.view_dashboard': 'View Profiles Dashboard',
+                'report.dashboard_limit': 'Dashboard not available ({count} profiles > 50 limit)',
+                'report.dashboard_limit_tip': 'The interactive dashboard is optimized for exploratory analysis of smaller samples. Use CSV export for statistical analysis of larger datasets.',
+                'report.strategic_summary.title': '📊 Strategic Summary',
+                'report.strategic_summary.intro_bold': 'In simple words:',
+                'report.strategic_summary.intro_text': 'What virtual consumers thought about your product and what you should do to improve.',
+                'report.strategic_summary.strengths_title': '✅ WHAT CONSUMERS LIKE',
+                'report.strategic_summary.strengths_note': 'These are your competitive advantages to leverage',
+                'report.strategic_summary.barriers_title': '⚠️ WHAT PREVENTS PURCHASE',
+                'report.strategic_summary.barriers_note': 'These barriers must be addressed to sell more',
+                'report.strategic_summary.actions_title': '🎯 RECOMMENDED ACTIONS',
+                'report.strategic_summary.actions_note': 'Concrete steps to improve product attractiveness',
+                'report.metrics.pi.title': '🎯 Purchase Intent',
+                'report.metrics.pi.desc': 'In simple words: how interested consumers are in buying',
+                'report.metrics.enthusiasts.title': '🔥 Enthusiastic Consumers',
+                'report.metrics.enthusiasts.desc': 'In simple words: how many would give 4 or 5 stars to the product',
+                'report.metrics.market_fit.title': '📈 Market Fit',
+                'report.metrics.market_fit.desc': 'In simple words: how ready the product is for market',
+                // Metric status labels
+                'metrics.status.low': 'LOW',
+                'metrics.status.medium_low': 'MEDIUM-LOW',
+                'metrics.status.good': 'GOOD', 
+                'metrics.status.excellent': 'EXCELLENT',
+                'metrics.status.critical': 'CRITICAL',
+                'metrics.status.improvable': 'IMPROVABLE',
+                'metrics.status.insufficient': 'INSUFFICIENT',
+                // Validation messages
+                'validation.product_required': 'Product description is required.',
+                'validation.target_required': 'Target audience is required.',
+                'export.no_data': 'No data to export.',
+                'export.success': 'Dataset exported:',
+                // Landing page
+                'landing.nav.start': 'Start Now',
+                'landing.hero.title': 'Test your product <br><span class="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">in 10 minutes</span>',
+                'landing.hero.subtitle': 'SimuPoll uses artificial intelligence to simulate hundreds of real consumers. Discover what they think about your product before investing time and money.',
+                'landing.cta.primary': '🚀 Test your product for free',
+                'landing.cta.secondary': '3 free simulations • No registration • Instant results',
+                'landing.problem.title': 'The cost of not testing first',
+                'landing.problem.subtitle': 'Every day entrepreneurs launch products without knowing what the market really thinks',
+                'landing.how_works.title': 'How SimuPoll works',
+                'landing.how_works.subtitle': 'From your idea to complete report in 4 simple steps',
+                'landing.step1.title': 'Describe the product',
+                'landing.step1.desc': 'Enter description, target and market (2 minutes)',
+                'landing.step2.title': 'AI generates consumers',
+                'landing.step2.desc': 'Artificial intelligence creates realistic profiles of your target (5-10 minutes)',
+                'landing.step3.title': 'Behavioral simulation',
+                'landing.step3.desc': 'Each "AI persona" evaluates the product as a real consumer would',
+                'landing.step4.title': 'Detailed report',
+                'landing.step4.desc': 'Receive strategic insights and immediate action plan',
+                'landing.preview.product_name': 'Premium Bio Anti-Aging Cream',
+                'landing.preview.analysis_info': 'Analysis for Women 35-55 • Italy • 50 simulated profiles',
+                'landing.pricing.free_sims': '3 Free Simulations',
+                'landing.pricing.no_registration': 'No registration required',
+                'landing.pricing.complete_report': 'Complete report',
+                'landing.pricing.start_simulation': '🚀 Start your first simulation',
+                'landing.pricing.quick_results': 'Results in 10 minutes • No hidden costs',
+                'landing.faq.title': 'Frequently Asked Questions',
+                'landing.faq.subtitle': 'Everything you need to know about SimuPoll',
+                'landing.faq.q1': 'How does artificial intelligence work?',
+                'landing.faq.a1': 'SimuPoll creates virtual consumer profiles with realistic demographic and psychographic characteristics of your target. Each "AI persona" evaluates the product considering their values, age, income and preferences, just like a real consumer would.',
+                'landing.faq.q2': 'How reliable are the results?',
+                'landing.faq.a2': 'Results are indicative and perfect for initial concept validation. SimuPoll uses validated scientific methodologies to convert natural responses into Likert scores. We always recommend integrating with real consumer testing for final decisions.',
+                'landing.faq.q3': 'How long does it take to get results?',
+                'landing.faq.a3': 'About 5-10 minutes after completing the form. The AI needs time to generate consumer profiles, simulate their responses and analyze qualitative results.',
+                'landing.faq.q4': 'Can I test any type of product?',
+                'landing.faq.a4': 'Yes, SimuPoll works with physical products, services, digital apps and any concept that has a defined target. The system automatically adapts to the sector (e.g. pharmacy, tech, food) to generate more accurate profiles.',
+                'landing.faq.q5': 'Is it really free?',
+                'landing.faq.a5': 'Yes, during the beta phase you can do 3 complete simulations for free, no registration required. Each simulation includes the complete report with strategic insights and action plan.',
+                'landing.final_cta.title': 'Ready to test your idea?',
+                'landing.final_cta.subtitle': "Don't wait 8 weeks and €15,000. Discover what the market thinks in 10 minutes.",
+                'landing.final_cta.button': '🚀 Start now for free',
+                'landing.final_cta.features': '3 free simulations • Results in 10 minutes • No credit card required',
+                'landing.footer.tagline': 'Market research with artificial intelligence • Made in Italy 🇮🇹',
+                // Dynamic content
+                'report.results_show': 'Results show',
+                'report.intent_focus': 'purchase intent. Immediate focus on:',
+                'archetype.represent': 'Represent',
+                'archetype.market': 'of the market',
+                'archetype.interest': 'Average interest:',
+                // Chart translations
+                'chart.individual_rating': 'Individual Rating',
+                'chart.y_axis': 'Purchase Propensity Rating (1-5)',
+                'chart.x_axis': 'Respondents (ID)',
+                'chart.tooltip.profession': 'Profession',
+                'chart.tooltip.region': 'Region',
+                'chart.tooltip.attitude': 'Attitude',
+                'chart.tooltip.age_suffix': 'y',
+                // Report sections
+                'report.themes.title': '💬 Recurring Keywords',
+
+                'report.themes.pros': '👍 What convinces them',
+                'report.themes.cons': '👎 What concerns them',
+                'report.archetypes.title': '👥 Potential Customer Profiles',
+                'report.archetypes.desc': '<strong>In simple words:</strong> The 3 main types of consumers in your target and how they react to the product',
+                'report.action_plan.title': '🚀 What to do now - Action Plan',
+                'report.action_plan.immediate': '⚡ IMMEDIATE ACTIONS (1-2 weeks)',
+                'report.action_plan.medium_term': '📈 MEDIUM-TERM ACTIONS (1-3 months)',
+                'report.action_plan.cost_impact_low_high': 'Cost: Low | Impact: High',
+                'report.action_plan.cost_impact_medium_high': 'Cost: Medium | Impact: Very High',
+                'report.action_plan.priority_title': '💡 Top priority based on results:',
+                // Limitations section
+                'report.limitations.title': '⚠️ Study Limitations',
+                'report.limitations.research_type': '🔬 Research Type',
+                'report.limitations.research_desc': 'Preliminary study with artificial intelligence. Does not replace real consumer research.',
+                'report.limitations.ideal_for': '✅ Ideal for',
+                'report.limitations.concept_validation': 'Rapid concept validation',
+                'report.limitations.initial_testing': 'Initial idea testing',
+                'report.limitations.strategic_brainstorming': 'Strategic brainstorming',
+                'report.limitations.integrate_with': '🔄 To integrate with',
+                'report.limitations.qualitative_interviews': 'Qualitative interviews',
+                'report.limitations.real_market_test': 'Real market testing',
+                'report.limitations.quantitative_surveys': 'Quantitative surveys',
+                'report.limitations.recommendation': '<strong>Recommendation:</strong> Use these results as a starting point to design more in-depth research with your real target.',
+                // Individual ratings section
+                'report.individual_ratings.title': '📊 How they rated the product'
+            }
+        };
+
+        // === I18N FUNCTIONS ===
+        let currentLanguage = localStorage.getItem('simupoll_lang') || 'it';
+
+        function updateLanguage(lang) {
+            currentLanguage = lang;
+            localStorage.setItem('simupoll_lang', lang);
+            
+            // Update all elements with data-i18n attribute
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) {
+                    element.textContent = translations[lang][key];
+                }
+            });
+            
+            // Update custom themes description text manually
+            const themesDesc = document.querySelector('#report-view .bg-white p.text-sm.text-gray-600.mb-4');
+            if (themesDesc && themesDesc.textContent.includes('Temi ricorrenti')) {
+                if (lang === 'en') {
+                    themesDesc.innerHTML = '<strong>Recurring themes:</strong> Most frequent words and concepts in consumer responses';
+                } else {
+                    themesDesc.innerHTML = '<strong>Temi ricorrenti:</strong> Le parole e i concetti più frequenti nelle risposte dei consumatori';
+                }
+            }
+            
+            // Update placeholders
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+                const key = element.getAttribute('data-i18n-placeholder');
+                if (translations[lang] && translations[lang][key]) {
+                    element.placeholder = translations[lang][key];
+                }
+            });
+            
+            // Update language toggle active state
+            document.querySelectorAll('.lang-option').forEach(option => {
+                option.classList.toggle('active', option.dataset.lang === lang);
+            });
+            
+            // Update document language attribute
+            document.documentElement.lang = lang;
+            
+            // Re-render chart if it exists to update labels
+            if (window.chartInstance && window.fullReportData) {
+                renderIndividualResponsesChart(window.fullReportData);
+            }
+            
+            // Re-render report content if available
+            if (window.lastReportData) {
+                renderReport(window.lastReportData);
+            }
+        }
+        
+        // Dynamic content translation maps
+        const dynamicTranslations = {
+            keywords: {
+                // Pro keywords (cosa convince)
+                'Caratteristiche del prodotto': 'Product features',
+                'Interesse per il prezzo': 'Price interest', 
+                'Considerazione di alternative': 'Alternative consideration',
+                'Possibilità di acquisto': 'Purchase possibility',
+                'Valutazione di funzionalità uniche': 'Unique features evaluation',
+                'Qualità percepita': 'Perceived quality',
+                'Convenienza': 'Convenience',
+                'Innovazione': 'Innovation',
+                'Benefici per la salute': 'Health benefits',
+                'Praticità d\'uso': 'Ease of use',
+                'Rapporto qualità-prezzo': 'Value for money',
+                'Ingredienti naturali': 'Natural ingredients',
+                'Sostenibilità': 'Sustainability',
+                'Brand reputation': 'Brand reputation',
+                'Esperienza utente': 'User experience',
+                // Con keywords (cosa preoccupa)
+                'Preoccupazioni sul prezzo': 'Price concerns',
+                'Competizione con prodotti esistenti': 'Competition with existing products',
+                'Incertezza sulle caratteristiche': 'Feature uncertainty',
+                'Mancanza di un\'offerta irresistibile': 'Lack of irresistible offer',
+                'Scetticismo generale': 'General skepticism',
+                'Dubbi sulla qualità': 'Quality doubts',
+                'Preferenza per marchi noti': 'Preference for known brands',
+                'Costo elevato': 'High cost',
+                'Disponibilità limitata': 'Limited availability',
+                'Informazioni insufficienti': 'Insufficient information',
+                'Resistenza al cambiamento': 'Resistance to change'
+            },
+            archetypes: {
+                'Il Cauto Esploratore': 'The Cautious Explorer',
+                'L\'Indeciso Pratico': 'The Practical Undecided', 
+                'Il Sospettoso': 'The Skeptical One',
+                'L\'Entusiasta': 'The Enthusiast',
+                'Il Pragmatico': 'The Pragmatic',
+                'L\'Innovatore': 'The Innovator',
+                'Il Conservatore': 'The Conservative',
+                'L\'Attento al Prezzo': 'The Price-Conscious',
+                'Il Salutista': 'The Health-Conscious'
+            }
+        };
+        
+        function translateDynamicContent(text, category) {
+            if (currentLanguage === 'en' && dynamicTranslations[category] && dynamicTranslations[category][text]) {
+                return dynamicTranslations[category][text];
+            }
+            return text;
+        }
+        
+        // Simplified archetype description translation
+        function translateArchetypeDescription(desc) {
+            if (currentLanguage === 'en') {
+                // Basic pattern-based translation for common archetype descriptions
+                return desc
+                    .replace(/Rappresentano il (\d+)% del mercato/, 'Represent $1% of the market')
+                    .replace(/Sono interessati a/, 'They are interested in')
+                    .replace(/Valutano attentamente/, 'They carefully evaluate')
+                    .replace(/Preferiscono/, 'They prefer')
+                    .replace(/Cercano/, 'They seek')
+                    .replace(/Hanno bisogno di/, 'They need')
+                    .replace(/Si concentrano su/, 'They focus on')
+                    .replace(/prodotti di qualità/, 'quality products')
+                    .replace(/rapporto qualità-prezzo/, 'value for money')
+                    .replace(/innovazioni/, 'innovations')
+                    .replace(/sicurezza/, 'safety')
+                    .replace(/convenienza/, 'convenience')
+                    .replace(/informazioni dettagliate/, 'detailed information');
+            }
+            return desc;
+        }
+
+        // Initialize language system
+        function initLanguage() {
+            updateLanguage(currentLanguage);
+            
+            // Add event listeners to language toggle
+            document.querySelectorAll('.lang-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    const newLang = option.dataset.lang;
+                    if (newLang !== currentLanguage) {
+                        updateLanguage(newLang);
+                    }
+                });
+            });
+        }
+
+        // === LOADING SYSTEM ===
+        class LoadingManager {
+            constructor() {
+                this.loadingBar = document.getElementById('loading-bar');
+                this.pageLoader = document.getElementById('page-loader');
+                this.simulationLoader = document.getElementById('simulation-loader');
+                this.simulationStatus = document.getElementById('simulation-status');
+                this.loadingBarProgress = this.loadingBar ? this.loadingBar.querySelector('.loading-bar-progress') : null;
+                
+                // Debug per capire cosa manca
+                console.log('LoadingManager initialized:', {
+                    loadingBar: this.loadingBar ? 'OK' : 'MISSING',
+                    pageLoader: this.pageLoader ? 'OK' : 'MISSING',
+                    simulationLoader: this.simulationLoader ? 'OK' : 'MISSING',
+                    loadingBarProgress: this.loadingBarProgress ? 'OK' : 'MISSING'
+                });
+            }
+
+            showLoadingBar(determinate = false) {
+                if (!this.loadingBar) return;
+                this.loadingBar.classList.remove('hidden');
+                if (!determinate && this.loadingBarProgress) {
+                    const indeterminate = this.loadingBarProgress.querySelector('.loading-bar-indeterminate');
+                    if (indeterminate) indeterminate.style.display = 'block';
+                }
+            }
+
+            hideLoadingBar() {
+                if (!this.loadingBar) return;
+                
+                // Fade out graduale
+                this.loadingBar.classList.add('fade-out');
+                setTimeout(() => {
+                    this.loadingBar.classList.add('hidden');
+                    this.loadingBar.classList.remove('fade-out');
+                    this.updateLoadingBar(0);
+                }, 500);
+            }
+
+            updateLoadingBar(percentage) {
+                if (!this.loadingBarProgress) return;
+                this.loadingBarProgress.style.width = percentage + '%';
+                if (percentage > 0) {
+                    const indeterminate = this.loadingBarProgress.querySelector('.loading-bar-indeterminate');
+                    if (indeterminate) indeterminate.style.display = 'none';
+                }
+            }
+
+            showPageLoader(message = 'Caricamento in corso...') {
+                if (!this.pageLoader) return;
+                this.pageLoader.classList.remove('hidden');
+                const messageElement = this.pageLoader.querySelector('p');
+                if (messageElement) messageElement.textContent = message;
+            }
+
+            hidePageLoader() {
+                if (!this.pageLoader) {
+                    console.warn('pageLoader element not found');
+                    return;
+                }
+                this.pageLoader.classList.add('hidden');
+            }
+
+            showSimulationLoader(message = 'Generazione campione sintetico in corso...') {
+                if (!this.simulationLoader) return;
+                this.simulationLoader.classList.remove('hidden');
+                if (this.simulationStatus) {
+                    this.simulationStatus.textContent = message;
+                }
+            }
+
+            hideSimulationLoader() {
+                if (!this.simulationLoader) return;
+                this.simulationLoader.classList.add('hidden');
+            }
+
+            updateSimulationStatus(message) {
+                if (this.simulationStatus) {
+                    this.simulationStatus.textContent = message;
+                }
+            }
+
+            createSkeletonCard(title = '') {
+                const skeletonCard = document.createElement('div');
+                skeletonCard.className = 'skeleton-card';
+                skeletonCard.innerHTML = `
+                    <div class="flex items-start space-x-4 mb-4">
+                        <div class="skeleton-circle"></div>
+                        <div class="flex-1">
+                            <div class="skeleton-line title">${title}</div>
+                            <div class="skeleton-line subtitle"></div>
+                        </div>
+                    </div>
+                    <div class="skeleton-line text"></div>
+                    <div class="skeleton-line text"></div>
+                    <div class="skeleton-line text short"></div>
+                `;
+                return skeletonCard;
+            }
+
+            showContentLoader(container, count = 3) {
+                const loader = document.createElement('div');
+                loader.className = 'content-loader';
+                loader.id = 'content-loader';
+                
+                for (let i = 0; i < count; i++) {
+                    const skeletonCard = this.createSkeletonCard();
+                    loader.appendChild(skeletonCard);
+                }
+                
+                container.innerHTML = '';
+                container.appendChild(loader);
+            }
+
+            hideContentLoader(containerId) {
+                const loader = document.getElementById('content-loader');
+                if (loader) {
+                    loader.remove();
+                }
+            }
+
+            setButtonLoading(button, isLoading) {
+                if (isLoading) {
+                    button.classList.add('button-loading');
+                    button.disabled = true;
+                } else {
+                    button.classList.remove('button-loading');
+                    button.disabled = false;
+                }
+            }
+        }
+
+        let loadingManager;
+
+        // === EXISTING CODE ===
+        const formView = document.getElementById('form-view');
+        const reportView = document.getElementById('report-view');
+        const researchForm = document.getElementById('research-form');
+        const newResearchButton = document.getElementById('new-research-button');
+        const errorMessageDiv = document.getElementById('error-message');
+        const errorTextSpan = document.getElementById('error-text');
+
+        let chartInstance = null;
+        let fullReportData = [];
+        let lastReportData = null;
+        let currentStudyId = null;
+        
+        // Configurazione per backend locale
+        const BACKEND_URL = 'http://localhost:3000/api/simulate';
+
+        // --- BACKEND API CALL ---
+        async function runSimulation(inputs) {
+            setLoadingState(true, 'form.loading.sending');
+            
+            const payload = {
+                productDescription: inputs.productDescription,
+                targetUniverse: inputs.targetUniverse,
+                market: inputs.market,
+                language: inputs.language,
+                nSimulations: inputs.nSimulations,
+                customQuestion: inputs.customQuestion
+            };
+
+            const response = await fetch(BACKEND_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error || `Errore HTTP ${response.status}`);
+            }
+
+            const result = await response.json();
+            console.log('🎯 Risultato simulazione ricevuto:', result);
+            return result;
+        }
+        
+        // --- UI & REPORTING ---
+        function renderReport(fullResults) {
+            // Generate unique study ID for this report
+            if (!currentStudyId) {
+                currentStudyId = generateStudyId();
+                console.log('📊 Generated study ID:', currentStudyId);
+            }
+            
+            // Salva i dati per il re-render con cambio lingua
+            lastReportData = fullResults;
+            
+            // Nascondi loading dopo completamento
+            if (loadingManager) {
+                setTimeout(() => {
+                    loadingManager.hideSimulationLoader();
+                    loadingManager.hideLoadingBar();
+                }, 800); // Piccola pausa per mostrare completamento
+            }
+            
+            // Animazione di entrata per il report view
+            const reportView = document.getElementById('report-view');
+            if (reportView) {
+                reportView.style.opacity = '0';
+                reportView.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    reportView.style.transition = 'all 0.6s ease-out';
+                    reportView.style.opacity = '1';
+                    reportView.style.transform = 'translateY(0)';
+                }, 100);
+            }
+            
+            // Il backend ora restituisce direttamente i dati nel formato giusto
+            const { rawData, qualitativeData, purchase_intent_mean, distribution, top_reasons_pro, top_reasons_con, archetypes } = fullResults;
+
+            const locale = currentLanguage === 'en' ? 'en-US' : 'it-IT';
+            document.getElementById('report-date').textContent = new Date().toLocaleDateString(locale);
+            const profileCount = rawData ? rawData.length : 10;
+            document.getElementById('report-simulations').textContent = profileCount;
+            
+            // Control dashboard vs CSV export buttons based on profile count
+            updateReportButtons(profileCount);
+            
+            // Usa i dati qualitativi se disponibili, altrimenti fallback
+            if (qualitativeData) {
+                document.getElementById('strengths-list').innerHTML = qualitativeData.insights.strengths.map(s => `<li>${s}</li>`).join('');
+                document.getElementById('barriers-list').innerHTML = qualitativeData.insights.barriers.map(b => `<li>${b}</li>`).join('');
+                document.getElementById('recommendations-list').innerHTML = qualitativeData.insights.recommendations.map(r => `<li>${r}</li>`).join('');
+            }
+
+            // Metriche principali con emoji e colori
+            const piValue = purchase_intent_mean;
+            const piEmoji = piValue < 2.5 ? '🔴' : piValue < 3.5 ? '🟡' : '🟢';
+            const piLabelKey = piValue < 2.5 ? 'metrics.status.low' : piValue < 3.5 ? 'metrics.status.medium_low' : piValue < 4.0 ? 'metrics.status.good' : 'metrics.status.excellent';
+            const piLabel = translations[currentLanguage][piLabelKey];
+            const piColor = piValue < 2.5 ? 'text-red-600' : piValue < 3.5 ? 'text-yellow-600' : 'text-green-600';
+            
+            document.getElementById('pi-emoji').textContent = piEmoji;
+            document.getElementById('pi-value').textContent = piValue.toFixed(2);
+            document.getElementById('pi-value').className = `${piColor}`;
+            document.getElementById('pi-label').textContent = piLabel;
+            document.getElementById('pi-label').className = `text-sm font-semibold ${piColor}`;
+            
+
+            // Market Fit Score
+            const mfs = ((purchase_intent_mean - 1) / 4) * 100;
+            const mfsEmoji = mfs < 40 ? '🔴' : mfs < 70 ? '🟡' : '🟢';
+            const mfsLabelKey = mfs < 40 ? 'metrics.status.insufficient' : mfs < 70 ? 'metrics.status.improvable' : 'metrics.status.good';
+            const mfsLabel = translations[currentLanguage][mfsLabelKey];
+            const mfsColor = mfs < 40 ? 'text-red-600' : mfs < 70 ? 'text-yellow-600' : 'text-green-600';
+            
+            document.getElementById('mfs-emoji').textContent = mfsEmoji;
+            document.getElementById('mfs-value').textContent = mfs.toFixed(0);
+            document.getElementById('mfs-value').className = `${mfsColor}`;
+            document.getElementById('mfs-label').textContent = mfsLabel;
+            document.getElementById('mfs-label').className = `text-sm font-semibold ${mfsColor}`;
+            
+            // Temi Pro/Contro (con traduzione dinamica)
+            document.getElementById('pro-reasons').innerHTML = top_reasons_pro.map(t => 
+                `<span class="pill pill-green">${translateDynamicContent(t, 'keywords')}</span>`
+            ).join('');
+            document.getElementById('con-reasons').innerHTML = top_reasons_con.map(t => 
+                `<span class="pill pill-red">${translateDynamicContent(t, 'keywords')}</span>`
+            ).join('');
+
+            // Archetipi (con traduzione dinamica)
+            document.getElementById('archetypes-container').innerHTML = archetypes.map(a => `
+                <div class="bg-gray-50 p-4 rounded-lg border">
+                    <h3 class="font-bold text-lg text-gray-800">${translateDynamicContent(a.name, 'archetypes')}</h3>
+                    <p class="text-sm text-gray-500 mb-2"><strong>${translations[currentLanguage]['archetype.represent']} ${a.incidence}% ${translations[currentLanguage]['archetype.market']}</strong></p>
+                    <p class="text-gray-700 text-sm mb-3">${translateArchetypeDescription(a.desc)}</p>
+                    <div class="text-center bg-gray-100 p-2 rounded-md">
+                        <span class="text-sm font-semibold text-gray-800">${translations[currentLanguage]['archetype.interest']}</span>
+                        <span class="font-bold text-lg ${a.rating >= 4 ? 'text-green-600' : a.rating >= 3 ? 'text-yellow-600' : 'text-red-600'}">${a.rating.toFixed(1)}/5</span>
+                    </div>
+                </div>`).join('');
+            
+            // Piano d'azione (se disponibile)
+            if (qualitativeData && qualitativeData.action_plan) {
+                const quickWinsList = document.getElementById('quick-wins');
+                const mediumTermList = document.getElementById('medium-term');
+                const topPriorityEl = document.getElementById('top-priority');
+                
+                if (quickWinsList) {
+                    quickWinsList.innerHTML = qualitativeData.action_plan.quick_wins.map(action => 
+                        `<li class="flex items-start"><span class="text-green-600 mr-2">•</span>${action}</li>`
+                    ).join('');
+                }
+                
+                if (mediumTermList) {
+                    mediumTermList.innerHTML = qualitativeData.action_plan.medium_term.map(action => 
+                        `<li class="flex items-start"><span class="text-blue-600 mr-2">•</span>${action}</li>`
+                    ).join('');
+                }
+                
+                if (topPriorityEl && qualitativeData.action_plan.top_priority) {
+                    topPriorityEl.innerHTML = `${translations[currentLanguage]['report.results_show']} ${piLabel.toLowerCase()} ${translations[currentLanguage]['report.intent_focus']} <strong>${qualitativeData.action_plan.top_priority}</strong>`;
+                }
+            }
+            
+            // Grafico Risposte Individuali
+            if (rawData && rawData.length > 0) {
+                renderIndividualResponsesChart(rawData);
+            }
+            
+            // Store per CSV export
+            fullReportData = rawData || [];
+
+            // Render Population Universe section if demographic data is available
+            if (fullResults.population_universe && rawData) {
+                renderPopulationUniverse(fullResults.population_universe, rawData, fullResults.market || '');
+            }
+        }
+
+        function renderIndividualResponsesChart(respondents) {
+            if (chartInstance) chartInstance.destroy();
+            
+            // Controlli di sicurezza
+            const chartElement = document.getElementById('purchaseIntentChart');
+            if (!chartElement) {
+                console.error('Elemento purchaseIntentChart non trovato');
+                return;
+            }
+            
+            // Mostra loading per il grafico
+            const chartContainer = chartElement.parentElement;
+            if (!chartContainer) {
+                console.error('Container del grafico non trovato');
+                return;
+            }
+            
+            const chartLoader = loadingManager.createSkeletonCard(translations[currentLanguage]['chart.individual_rating'] || 'Grafico Individuale');
+            if (chartLoader) {
+                chartLoader.style.height = '400px';
+                chartLoader.style.marginBottom = '20px';
+                
+                // Inserisci loader sopra il canvas
+                chartContainer.insertBefore(chartLoader, chartContainer.firstChild);
+            }
+            
+            setTimeout(() => {
+                const ctx = chartElement.getContext('2d');
+            
+            // Prepara i dati per ogni respondent
+            const labels = respondents.map(r => r.respondent_id);
+            const ratings = respondents.map(r => r.expected_rating);
+            const colors = ratings.map(rating => {
+                if (rating <= 1.5) return '#ef4444'; // Rosso per 1-1.5
+                if (rating <= 2.5) return '#f97316'; // Arancione per 1.6-2.5
+                if (rating <= 3.5) return '#eab308'; // Giallo per 2.6-3.5
+                if (rating <= 4.5) return '#84cc16'; // Verde chiaro per 3.6-4.5
+                return '#22c55e'; // Verde per 4.6-5
+            });
+            
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: translations[currentLanguage]['chart.individual_rating'] || 'Rating Individuale', 
+                        data: ratings,
+                        backgroundColor: colors,
+                        borderRadius: 4, 
+                        borderWidth: 1,
+                        borderColor: '#374151'
+                    }]
+                },
+                options: {
+                    responsive: true, 
+                    maintainAspectRatio: false,
+                    aspectRatio: 2.5,
+                    layout: {
+                        padding: {
+                            left: 10,
+                            right: 10,
+                            top: 20,
+                            bottom: 10
+                        }
+                    },
+                    plugins: { 
+                        legend: { display: true },
+                        tooltip: {
+                            callbacks: {
+                                title: function(context) {
+                                    const respondent = respondents[context[0].dataIndex];
+                                    const ageLabel = translations[currentLanguage]['chart.tooltip.age_suffix'];
+                                    return `${respondent.respondent_id} - ${respondent.demographics.age}${ageLabel}, ${respondent.demographics.gender}`;
+                                },
+                                label: function(context) {
+                                    const respondent = respondents[context[0].dataIndex];
+                                    const rating = context.parsed.y.toFixed(1);
+                                    const professionLabel = translations[currentLanguage]['chart.tooltip.profession'];
+                                    const regionLabel = translations[currentLanguage]['chart.tooltip.region'];
+                                    const attitudeLabel = translations[currentLanguage]['chart.tooltip.attitude'];
+                                    return [
+                                        `Rating: ${rating}/5.0`,
+                                        `${professionLabel}: ${respondent.demographics.profession}`,
+                                        `${regionLabel}: ${respondent.demographics.region}`,
+                                        `${attitudeLabel}: ${respondent.psychographics.attitude_toward_brands}`
+                                    ];
+                                },
+                                afterLabel: function(context) {
+                                    const respondent = respondents[context[0].dataIndex];
+                                    return `"${respondent.response_text}"`;
+                                }
+                            }
+                        }
+                    },
+                    scales: { 
+                        y: { 
+                            beginAtZero: true,
+                            max: 5,
+                            grid: { color: '#e5e7eb' }, 
+                            ticks: { 
+                                color: '#6b7280',
+                                stepSize: 0.5
+                            },
+                            title: { display: true, text: translations[currentLanguage]['chart.y_axis'] || 'Rating Propensione all\'Acquisto (1-5)', color: '#6b7280' }
+                        }, 
+                        x: { 
+                            grid: { display: false }, 
+                            ticks: { 
+                                color: '#6b7280', 
+                                maxRotation: 45,
+                                font: { size: 10 }
+                            },
+                            title: { display: true, text: translations[currentLanguage]['chart.x_axis'] || 'Respondenti (ID)', color: '#6b7280' }
+                        } 
+                    }
+                }
+            });
+            
+            // Rimuovi loader dopo rendering
+            setTimeout(() => {
+                if (chartLoader && chartLoader.parentElement) {
+                    chartLoader.style.opacity = '0';
+                    setTimeout(() => chartLoader.remove(), 300);
+                }
+            }, 500);
+            
+            }, 800); // Chiude il setTimeout per il loading
+        }
+
+        function setLoadingState(isLoading, textKey = 'form.loading.processing') {
+            const submitButton = document.getElementById('submit-button');
+            const buttonText = document.getElementById('button-text');
+            const spinner = document.getElementById('spinner');
+
+            // Nuovo sistema di loading elegante
+            if (isLoading) {
+                // Mostra il loader moderno full-screen
+                loadingManager.showSimulationLoader(translations[currentLanguage][textKey] || 'Generazione campione sintetico in corso...');
+                
+                // Mostra anche la barra di progresso
+                loadingManager.showLoadingBar();
+                loadingManager.setButtonLoading(submitButton, true);
+                buttonText.textContent = translations[currentLanguage][textKey] || textKey;
+                
+                // Simula progresso con messaggi dinamici
+                simulateProgressWithMessages();
+            } else {
+                loadingManager.hideSimulationLoader();
+                loadingManager.hideLoadingBar();
+                loadingManager.setButtonLoading(submitButton, false);
+                buttonText.textContent = translations[currentLanguage]['form.submit_button'] || 'Avvia Simulazione';
+            }
+
+            // Mantieni compatibilità con spinner esistente
+            submitButton.disabled = isLoading;
+            spinner.classList.toggle('hidden', !isLoading);
+        }
+
+        function simulateProgress() {
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress >= 90) {
+                    progress = 90;
+                    clearInterval(interval);
+                }
+                loadingManager.updateLoadingBar(progress);
+            }, 300);
+        }
+
+        function simulateProgressWithMessages() {
+            const messages = {
+                'it': [
+                    'Analisi del prodotto in corso...',
+                    'Generazione personas virtuali...',
+                    'Elaborazione risposte AI...',
+                    'Calcolo metriche di mercato...',
+                    'Finalizzazione insights...'
+                ],
+                'en': [
+                    'Analyzing product features...',
+                    'Generating virtual personas...',
+                    'Processing AI responses...',
+                    'Calculating market metrics...',
+                    'Finalizing insights...'
+                ]
+            };
+
+            const currentMessages = messages[currentLanguage] || messages['it'];
+            let progress = 0;
+            let messageIndex = 0;
+
+            const interval = setInterval(() => {
+                progress += Math.random() * 8 + 2;
+                
+                // Cambia messaggio ogni 20% circa
+                const newMessageIndex = Math.floor((progress / 100) * currentMessages.length);
+                if (newMessageIndex !== messageIndex && newMessageIndex < currentMessages.length) {
+                    messageIndex = newMessageIndex;
+                    loadingManager.updateSimulationStatus(currentMessages[messageIndex]);
+                }
+
+                if (progress >= 90) {
+                    progress = 90;
+                    clearInterval(interval);
+                    loadingManager.updateSimulationStatus(currentMessages[currentMessages.length - 1]);
+                }
+                
+                loadingManager.updateLoadingBar(progress);
+            }, 400);
+        }
+
+        function showError(message) {
+            errorTextSpan.textContent = message;
+            errorMessageDiv.classList.remove('hidden');
+        }
+
+        // --- NAVIGATION & FORM LOGIC ---
+        let activeTab = 'text';
+
+        researchForm.addEventListener('submit', async function(event) {
+            event.preventDefault();
+            errorMessageDiv.classList.add('hidden');
+
+            const inputs = {
+                productDescription: document.getElementById('product_description').value,
+                targetUniverse: document.getElementById('target_universe').value,
+                market: document.getElementById('market').value,
+                language: document.getElementById('language').value,
+                nSimulations: parseInt(document.getElementById('n_simulations').value) || 10,
+                customQuestion: document.getElementById('custom_question').value || 'Quanto saresti propenso ad acquistare questo prodotto?'
+            };
+
+            if (!inputs.productDescription.trim()) {
+                showError(translations[currentLanguage]['validation.product_required']);
+                return;
+            }
+            if (!inputs.targetUniverse) {
+                showError(translations[currentLanguage]['validation.target_required']);
+                return;
+            }
+
+            try {
+                const results = await runSimulation(inputs);
+                console.log('🎉 Risultati ricevuti, avvio rendering...', results);
+                
+                // Completa il loading bar
+                loadingManager.updateLoadingBar(100);
+                
+                // Breve pausa per mostrare completamento
+                setTimeout(() => {
+                    console.log('📊 Chiamando renderReport con:', results);
+                    renderReport(results);
+                    showReport();
+                    document.body.style.backgroundColor = '#f9fafb';
+                }, 500);
+                
+            } catch (error) {
+                showError(`Si è verificato un errore durante la simulazione: ${error.message}`);
+                console.error("Full error details:", error);
+            } finally {
+                setTimeout(() => {
+                    setLoadingState(false);
+                }, 500);
+            }
+        });
+
+        newResearchButton.addEventListener('click', () => {
+            showForm();
+            document.body.style.backgroundColor = '#f3f4f6';
+            if (chartInstance) chartInstance.destroy();
+            researchForm.reset();
+            errorMessageDiv.classList.add('hidden');
+            
+            // Reset study data for new research
+            lastReportData = null;
+            currentStudyId = null;
+            console.log('🔄 Reset study data for new research');
+        });
+
+        // --- STUDY ID GENERATION ---
+        function generateStudyId() {
+            const timestamp = Date.now();
+            const randomSuffix = Math.random().toString(36).substr(2, 8);
+            return `study_${timestamp}_${randomSuffix}`;
+        }
+
+        // --- REPORT BUTTONS CONTROL ---
+        function updateReportButtons(profileCount) {
+            const dashboardBtn = document.getElementById('view-dashboard-btn');
+            const limitMsg = document.getElementById('dashboard-limit-msg');
+            const limitText = document.getElementById('dashboard-limit-text');
+            
+            if (profileCount <= 50) {
+                // Show dashboard button for small studies (≤50 profiles)
+                dashboardBtn.classList.remove('hidden');
+                dashboardBtn.classList.add('inline-flex');
+                limitMsg.classList.add('hidden');
+                console.log(`📊 Dashboard available (${profileCount} profiles ≤ 50)`);
+            } else {
+                // Show limit message for large studies (>50 profiles)
+                dashboardBtn.classList.add('hidden');
+                dashboardBtn.classList.remove('inline-flex');
+                limitMsg.classList.remove('hidden');
+                
+                // Update limit message with profile count
+                const limitKey = 'report.dashboard_limit';
+                const tipKey = 'report.dashboard_limit_tip';
+                const limitTemplate = translations[currentLanguage][limitKey] || 'Dashboard not available ({count} profiles > 50 limit)';
+                const tipText = translations[currentLanguage][tipKey] || 'The interactive dashboard is optimized for exploratory analysis of smaller samples.';
+                
+                limitText.textContent = limitTemplate.replace('{count}', profileCount);
+                limitMsg.setAttribute('title', tipText);
+                limitMsg.setAttribute('data-tooltip', tipText);
+                
+                console.log(`⚠️ Dashboard not available (${profileCount} profiles > 50 limit)`);
+            }
+        }
+        
+        function openDashboard() {
+            if (!lastReportData) {
+                showError('No data available for dashboard view');
+                return;
+            }
+            
+            if (!currentStudyId) {
+                showError('Study ID not available');
+                return;
+            }
+            
+            console.log('🎯 Opening dashboard for study:', currentStudyId);
+            
+            // Store study data in sessionStorage for dashboard access
+            const studyData = {
+                studyId: currentStudyId,
+                reportData: lastReportData,
+                timestamp: new Date().toISOString(),
+                profileCount: lastReportData.rawData?.length || 0
+            };
+            
+            sessionStorage.setItem(`study_${currentStudyId}`, JSON.stringify(studyData));
+            
+            // Navigate to dashboard overview route
+            const dashboardUrl = `/studies/${currentStudyId}/dashboard`;
+            console.log('📊 Navigating to dashboard overview:', dashboardUrl);
+            
+            // Open dashboard overview in new tab/window
+            const newWindow = window.open(
+                `overview.html?study=${currentStudyId}`, 
+                '_blank',
+                'width=1400,height=900,scrollbars=yes,resizable=yes'
+            );
+            
+            if (!newWindow) {
+                // Fallback if popup blocked
+                showError('Dashboard popup blocked. Please allow popups and try again.');
+            }
+        }
+
+        // --- CSV EXPORT ---
+        async function exportToCSV() {
+            if (fullReportData.length === 0) {
+                alert("Nessun dato da esportare.");
+                return;
+            }
+            
+            // Mostra loading per export
+            const exportButton = event.target;
+            const originalText = exportButton.innerHTML;
+            loadingManager.setButtonLoading(exportButton, true);
+            
+            // Simula processing time
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            // Headers aggiornati per il nuovo formato modulare
+            const headers = [ 
+                'id', 'age', 'gender', 'income_level', 'education', 'location', 'area_type', 'region', 'tone_of_voice',
+                'response_text', 'expected_rating', 'segment', 'similarity_ref_1', 'similarity_ref_2', 'similarity_ref_3', 'similarity_ref_4', 'similarity_ref_5',
+                'rating_dist_1', 'rating_dist_2', 'rating_dist_3', 'rating_dist_4', 'rating_dist_5',
+                'age_income_correlation', 'ssr_method_applied', 'positivity_bias_corrected'
+            ];
+            
+            let csvContent = "data:text/csv;charset=utf-8," + headers.join(",") + "\n";
+            
+            fullReportData.forEach(row => {
+                // Funzione helper per pulire i testi
+                const cleanText = (text) => {
+                    if (!text) return '';
+                    return text.toString().replace(/"/g, '""').replace(/\n|\r/g, ' ').trim();
+                };
+                
+                // Supporto per entrambi i formati (nuovo modulare e legacy)
+                const isNewFormat = row.ssr_response && row.validation;
+                
+                if (isNewFormat) {
+                    // Nuovo formato modulare
+                    const values = [
+                        row.respondent_id || '',
+                        row.demographics.age || '',
+                        row.demographics.gender || '',
+                        row.demographics.income_level || '',
+                        cleanText(row.demographics.education),
+                        cleanText(row.demographics.location),
+                        cleanText(row.demographics.area_type),
+                        cleanText(row.demographics.region),
+                        cleanText(row.demographics.tone_of_voice),
+                        `"${cleanText(row.ssr_response.textual_response || row.response_text)}"`,
+                        (row.ssr_response.expected_rating || row.expected_rating || 0).toFixed(3),
+                        cleanText(row.ssr_response.segment),
+                        (row.ssr_response.similarity_scores.ref_1 || 0).toFixed(3),
+                        (row.ssr_response.similarity_scores.ref_2 || 0).toFixed(3),
+                        (row.ssr_response.similarity_scores.ref_3 || 0).toFixed(3),
+                        (row.ssr_response.similarity_scores.ref_4 || 0).toFixed(3),
+                        (row.ssr_response.similarity_scores.ref_5 || 0).toFixed(3),
+                        (row.ssr_response.rating_distribution['1'] || 0).toFixed(3),
+                        (row.ssr_response.rating_distribution['2'] || 0).toFixed(3),
+                        (row.ssr_response.rating_distribution['3'] || 0).toFixed(3),
+                        (row.ssr_response.rating_distribution['4'] || 0).toFixed(3),
+                        (row.ssr_response.rating_distribution['5'] || 0).toFixed(3),
+                        cleanText(row.validation.age_income_correlation),
+                        cleanText(row.validation.ssr_method_applied),
+                        cleanText(row.validation.positivity_bias_corrected)
+                    ];
+                    csvContent += values.join(",") + "\n";
+                } else {
+                    // Formato legacy (fallback)
+                    const values = [
+                        row.respondent_id || '',
+                        row.demographics.age || '',
+                        row.demographics.gender || '',
+                        row.demographics.income || row.demographics.income_level || '',
+                        cleanText(row.demographics.education),
+                        cleanText(row.demographics.location),
+                        cleanText(row.demographics.area_type || ''),
+                        cleanText(row.demographics.region || ''),
+                        cleanText(row.demographics.tone_of_voice || ''),
+                        `"${cleanText(row.response_text)}"`,
+                        (row.expected_rating || 0).toFixed(3),
+                        'legacy_format',
+                        '0.000', '0.000', '0.000', '0.000', '0.000', // similarity scores
+                        '0.000', '0.000', '0.000', '0.000', '0.000', // rating distribution
+                        'not_available', 'not_available', 'not_available' // validation
+                    ];
+                    csvContent += values.join(",") + "\n";
+                }
+            });
+
+            // Nome file con timestamp per AI/Pandas
+            const now = new Date();
+            const timestamp = now.toISOString().slice(0,19).replace(/:/g, '-');
+            const filename = `simupoll_dataset_${timestamp}.csv`;
+            
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            console.log(`Dataset esportato: ${filename} (${fullReportData.length} record)`);
+            
+            // Reset button stato
+            loadingManager.setButtonLoading(exportButton, false);
+        }
+
+        // === INITIALIZATION ===
+        // Initialize application when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Inizializza LoadingManager dopo che il DOM è caricato
+            loadingManager = new LoadingManager();
+
+            // Inizializza sistema lingue
+            initLanguage();
+
+            // Imposta lang attribute su html element
+            const lang = getLanguage();
+            document.getElementById('html-element').setAttribute('lang', lang);
+
+            // Mostra la landing page all'avvio
+            showLanding();
+
+            // Inizializza animazioni della landing page
+            initLandingAnimations();
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const nav = document.querySelector('nav');
+            if (nav) {
+                if (window.scrollY > 50) {
+                    nav.classList.add('scrolled');
+                } else {
+                    nav.classList.remove('scrolled');
+                }
+            }
+        });
+
+        // Language change handler - update HTML lang attribute
+        window.addEventListener('languageChanged', (event) => {
+            const lang = event.detail.language;
+            document.getElementById('html-element').setAttribute('lang', lang);
+            console.log('🌍 Language changed to:', lang);
+        });
+
+        // === POPULATION UNIVERSE ===
+        let _popCharts = {};
+
+        const GEO_SOURCES = {
+            'Italia':   'https://raw.githubusercontent.com/openpolis/geojson-italy/master/geojson/limits_IT_regions.geojson',
+            'Italy':    'https://raw.githubusercontent.com/openpolis/geojson-italy/master/geojson/limits_IT_regions.geojson',
+            'UK':       'https://raw.githubusercontent.com/martinjc/UK-GeoJSON/master/json/administrative/gb/topo_eer.json',
+            'USA':      'https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json',
+            'France':   'https://raw.githubusercontent.com/gregoiredavid/france-geojson/master/regions.geojson',
+            'Francia':  'https://raw.githubusercontent.com/gregoiredavid/france-geojson/master/regions.geojson',
+            'Germany':  'https://raw.githubusercontent.com/isellsoap/deutschlandGeoJSON/main/2_bundeslaender/4_niedrig.geo.json',
+            'Germania': 'https://raw.githubusercontent.com/isellsoap/deutschlandGeoJSON/main/2_bundeslaender/4_niedrig.geo.json',
+        };
+
+        function renderPopulationUniverse(universe, profiles, market) {
+            const section = document.getElementById('population-universe-section');
+            section.classList.remove('hidden');
+
+            Object.values(_popCharts).forEach(c => c.destroy());
+            _popCharts = {};
+
+            const PALETTE = ['#4F46E5','#06B6D4','#10B981','#F59E0B','#EF4444','#7C3AED','#EC4899','#14B8A6'];
+
+            // Age distribution (bar)
+            const ageOrder = ['18-24','25-34','35-44','45-54','55-64','65+'];
+            const ageLabels = ageOrder.filter(k => universe.age_groups[k]);
+            const ageData = ageLabels.map(k => universe.age_groups[k] || 0);
+            _popCharts.age = new Chart(document.getElementById('ageChart'), {
+                type: 'bar',
+                data: { labels: ageLabels, datasets: [{ data: ageData, backgroundColor: PALETTE, borderRadius: 6, borderSkipped: false }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+            });
+
+            // Gender distribution (doughnut)
+            const genderLabels = Object.keys(universe.gender);
+            const genderData = genderLabels.map(k => universe.gender[k]);
+            _popCharts.gender = new Chart(document.getElementById('genderChart'), {
+                type: 'doughnut',
+                data: { labels: genderLabels, datasets: [{ data: genderData, backgroundColor: PALETTE, borderWidth: 2 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+            });
+
+            // Income distribution (horizontal bar)
+            const incomeLabels = Object.keys(universe.income);
+            const incomeData = incomeLabels.map(k => universe.income[k]);
+            _popCharts.income = new Chart(document.getElementById('incomeChart'), {
+                type: 'bar',
+                data: { labels: incomeLabels, datasets: [{ data: incomeData, backgroundColor: PALETTE[2], borderRadius: 6 }] },
+                options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+            });
+
+            // Average rating by age group (line)
+            const ratingByAge = {}, countByAge = {};
+            for (const p of profiles) {
+                const age = parseInt((p.demographics || {}).age || (p.demographics || {}).eta || 0);
+                const ageKey = age < 25 ? '18-24' : age < 35 ? '25-34' : age < 45 ? '35-44' : age < 55 ? '45-54' : age < 65 ? '55-64' : '65+';
+                const rating = (p.ssr_response && p.ssr_response.rating) ? p.ssr_response.rating : (p.expected_rating || null);
+                if (rating) {
+                    ratingByAge[ageKey] = (ratingByAge[ageKey] || 0) + parseFloat(rating);
+                    countByAge[ageKey] = (countByAge[ageKey] || 0) + 1;
+                }
+            }
+            const ratingLabels = ageOrder.filter(k => ratingByAge[k]);
+            const ratingData = ratingLabels.map(k => (ratingByAge[k] / countByAge[k]).toFixed(2));
+            _popCharts.ratingAge = new Chart(document.getElementById('ratingByAgeChart'), {
+                type: 'line',
+                data: { labels: ratingLabels, datasets: [{ label: 'Rating medio', data: ratingData, borderColor: PALETTE[0], backgroundColor: PALETTE[0] + '20', fill: true, tension: 0.4, pointRadius: 5 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 1, max: 5 } } }
+            });
+
+            renderGeoMap(universe.region, market);
+        }
+
+        async function renderGeoMap(regionCounts, market) {
+            const container = document.getElementById('geo-map-container');
+            const svgEl = document.getElementById('geo-map');
+            const svg = d3.select('#geo-map');
+            svg.selectAll('*').remove();
+            document.getElementById('map-legend').innerHTML = '';
+
+            if (!regionCounts || Object.keys(regionCounts).length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-400 pt-16">Dati geografici non disponibili per questo campione</p>';
+                return;
+            }
+
+            // Normalize market name to find GeoJSON URL
+            const marketKey = Object.keys(GEO_SOURCES).find(k => k.toLowerCase() === (market || '').toLowerCase()) || 'Italia';
+            const url = GEO_SOURCES[marketKey];
+
+            let geoData;
+            try {
+                const resp = await fetch(url);
+                const raw = await resp.json();
+                geoData = (raw.type === 'Topology') ? topojson.feature(raw, Object.values(raw.objects)[0]) : raw;
+            } catch (e) {
+                svgEl.parentElement.innerHTML = '<p class="text-center text-gray-400 pt-16">Mappa non disponibile (connessione necessaria)</p>';
+                return;
+            }
+
+            const width = container.clientWidth || 600;
+            const height = container.clientHeight || 400;
+            svg.attr('viewBox', `0 0 ${width} ${height}`);
+
+            const projection = d3.geoMercator().fitSize([width, height], geoData);
+            const pathGen = d3.geoPath().projection(projection);
+
+            const norm = r => (r || '').toLowerCase().replace(/\s+/g, ' ').trim();
+            const normalizedCounts = {};
+            for (const [k, v] of Object.entries(regionCounts)) normalizedCounts[norm(k)] = v;
+
+            const maxCount = Math.max(...Object.values(regionCounts), 1);
+            const colorScale = d3.scaleSequential().domain([0, maxCount]).interpolator(d3.interpolateBlues);
+            const tooltip = document.getElementById('map-tooltip');
+
+            svg.selectAll('path')
+                .data(geoData.features)
+                .join('path')
+                .attr('d', pathGen)
+                .attr('fill', d => {
+                    const name = d.properties.reg_name || d.properties.EER13NM || d.properties.nom || d.properties.name || d.properties.NAME_1 || '';
+                    const count = normalizedCounts[norm(name)] || 0;
+                    return count > 0 ? colorScale(count) : '#E2E8F0';
+                })
+                .attr('stroke', '#fff')
+                .attr('stroke-width', 0.8)
+                .on('mousemove', (event, d) => {
+                    const name = d.properties.reg_name || d.properties.EER13NM || d.properties.nom || d.properties.name || d.properties.NAME_1 || 'N/D';
+                    const count = normalizedCounts[norm(name)] || 0;
+                    tooltip.classList.remove('hidden');
+                    tooltip.style.left = (event.offsetX + 12) + 'px';
+                    tooltip.style.top = (event.offsetY - 28) + 'px';
+                    tooltip.textContent = `${name}: ${count} persona${count !== 1 ? 's' : ''}`;
+                })
+                .on('mouseleave', () => tooltip.classList.add('hidden'));
+
+            // Legend
+            const legend = document.getElementById('map-legend');
+            const steps = [0, 0.25, 0.5, 0.75, 1];
+            legend.innerHTML = steps.map(s => {
+                const count = Math.round(s * maxCount);
+                const color = s === 0 ? '#E2E8F0' : colorScale(count);
+                return `<span class="flex items-center gap-1"><span style="width:14px;height:14px;border-radius:3px;background:${color};display:inline-block"></span>${count}</span>`;
+            }).join('');
+        }
+    </script>
+</body>
+</html>

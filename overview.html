@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Dashboard Overview - SimuPoll AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-feature-settings: 'cv11', 'ss01';
+            line-height: 1.6;
+        }
+        
+        /* Typography */
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 600;
+            line-height: 1.3;
+            letter-spacing: -0.025em;
+        }
+        
+        .text-balance {
+            text-wrap: balance;
+        }
+        
+        /* Consistent Spacing */
+        .section-spacing {
+            margin-bottom: 2rem;
+        }
+        
+        .card-padding {
+            padding: 1.5rem;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .kpi-card {
+            background: rgba(255, 255, 255, 0.95);
+            transition: all 0.3s ease;
+        }
+        
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            position: relative;
+        }
+        
+        .breadcrumb {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .breadcrumb a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+        }
+        
+        .breadcrumb a:hover {
+            color: white;
+        }
+        
+        /* Range Slider Styles */
+        .slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        /* Purchase Intent Badge Styles - Consistent Brand Colors */
+        .intent-badge-low {
+            background-color: #fef2f2;
+            color: #EF4444;
+            border: 1px solid #fecaca;
+        }
+        
+        .intent-badge-medium {
+            background-color: #fffbeb;
+            color: #F59E0B;
+            border: 1px solid #fed7aa;
+        }
+        
+        .intent-badge-high {
+            background-color: #f0fdf4;
+            color: #10B981;
+            border: 1px solid #bbf7d0;
+        }
+        
+        /* Brand Colors */
+        .btn-primary {
+            background-color: #4f46e5;
+            border-color: #4f46e5;
+        }
+        
+        .btn-primary:hover {
+            background-color: #4338ca;
+            border-color: #4338ca;
+        }
+        
+        .btn-secondary {
+            background-color: #6b7280;
+            border-color: #6b7280;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #4b5563;
+            border-color: #4b5563;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .kpi-card {
+                margin-bottom: 1rem;
+            }
+            
+            .filters-container {
+                flex-direction: column;
+            }
+            
+            .filters-sidebar {
+                width: 100%;
+                margin-bottom: 1.5rem;
+            }
+            
+            .table-container {
+                overflow-x: auto;
+            }
+            
+            .glass-effect {
+                backdrop-filter: blur(5px);
+            }
+            
+            h1 {
+                font-size: 1.875rem !important;
+            }
+        }
+        
+        @media (max-width: 640px) {
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start !important;
+            }
+            
+            .dashboard-buttons {
+                margin-top: 1rem;
+                width: 100%;
+                justify-content: flex-start;
+            }
+            
+            .dashboard-buttons button {
+                flex: 1;
+                margin-right: 0.5rem;
+            }
+        }
+        
+        /* Animation and Transitions */
+        .smooth-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-up {
+            animation: slideUp 0.4s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Pagination Styles */
+        .pagination-btn {
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            background-color: white;
+            color: #374151;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .pagination-btn:hover {
+            background-color: #f3f4f6;
+            border-color: #9ca3af;
+        }
+        
+        .pagination-btn.active {
+            background-color: #4f46e5;
+            color: white;
+            border-color: #4f46e5;
+        }
+        
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Header Section -->
+            <div class="mb-8">
+                <nav class="breadcrumb text-sm mb-4">
+                    <a href="javascript:window.close()" class="hover:underline">← Back to Study Results</a>
+                </nav>
+                
+                <div class="glass-effect rounded-2xl p-6 fade-in">
+                    <div class="dashboard-header flex flex-col md:flex-row justify-between items-start md:items-center">
+                        <div class="flex items-center">
+                            <div id="dashboard-loading" class="mr-4">
+                                <div class="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-white"></div>
+                            </div>
+                            <div>
+                                <h1 class="text-3xl font-bold text-white mb-2" id="study-title">Study Dashboard Overview</h1>
+                                <p class="text-white/80" id="study-info">Loading study information...</p>
+                            </div>
+                        </div>
+                        <div class="dashboard-buttons flex items-center space-x-4 mt-4 md:mt-0">
+                            <button onclick="openDetailedView()" class="btn-primary text-white px-6 py-3 rounded-lg font-medium transition-all duration-200 hover:shadow-lg transform hover:-translate-y-0.5">
+                                👁️ Detailed View
+                            </button>
+                            <button onclick="exportStudyCSV()" class="btn-secondary text-white px-6 py-3 rounded-lg font-medium transition-all duration-200 hover:shadow-lg transform hover:-translate-y-0.5">
+                                📊 Export CSV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Cards Section -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8 slide-up">
+                
+                <!-- Total Profiles -->
+                <div class="kpi-card rounded-2xl p-6 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 uppercase tracking-wide">Total Profiles</p>
+                            <p class="text-3xl font-bold text-gray-900 mt-2" id="total-profiles">
+                                <div class="animate-pulse bg-gray-300 h-8 w-12 rounded"></div>
+                            </p>
+                            <p class="text-sm text-gray-500 mt-1">Synthetic respondents</p>
+                        </div>
+                        <div class="bg-blue-100 p-4 rounded-full">
+                            <span class="text-2xl">👥</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Average Purchase Intent -->
+                <div class="kpi-card rounded-2xl p-6 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 uppercase tracking-wide">Avg Purchase Intent</p>
+                            <p class="text-3xl font-bold text-gray-900 mt-2" id="avg-purchase-intent">
+                                <div class="animate-pulse bg-gray-300 h-8 w-12 rounded"></div>
+                            </p>
+                            <p class="text-sm text-gray-500 mt-1">Out of 5</p>
+                        </div>
+                        <div class="bg-green-100 p-4 rounded-full">
+                            <span class="text-2xl">🛒</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Top Segment -->
+                <div class="kpi-card rounded-2xl p-6 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 uppercase tracking-wide">Top Segment</p>
+                            <p class="text-xl font-bold text-gray-900 mt-2" id="top-segment">
+                                <div class="animate-pulse bg-gray-300 h-6 w-20 rounded"></div>
+                            </p>
+                            <p class="text-sm text-gray-500 mt-1" id="top-segment-count">
+                                <div class="animate-pulse bg-gray-300 h-4 w-16 rounded"></div>
+                            </p>
+                        </div>
+                        <div class="bg-purple-100 p-4 rounded-full">
+                            <span class="text-2xl">🎯</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Geographic Coverage -->
+                <div class="kpi-card rounded-2xl p-6 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 uppercase tracking-wide">Geographic Coverage</p>
+                            <p class="text-3xl font-bold text-gray-900 mt-2" id="geographic-coverage">
+                                <div class="animate-pulse bg-gray-300 h-8 w-12 rounded"></div>
+                            </p>
+                            <p class="text-sm text-gray-500 mt-1">Different locations</p>
+                        </div>
+                        <div class="bg-orange-100 p-4 rounded-full">
+                            <span class="text-2xl">🌍</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Segment Distribution Chart -->
+                <div class="chart-container rounded-2xl p-6 shadow-lg">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-gray-900">Segment Distribution</h2>
+                        <div class="text-sm text-gray-500">by respondent count</div>
+                    </div>
+                    <div class="relative" style="height: 300px;">
+                        <canvas id="segmentChart"></canvas>
+                    </div>
+                    <div class="mt-4 flex flex-wrap gap-2 justify-center" id="segment-legend">
+                        <!-- Legend will be populated dynamically -->
+                    </div>
+                </div>
+                
+                <!-- Geographic Distribution Chart -->
+                <div class="chart-container rounded-2xl p-6 shadow-lg">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-gray-900">Geographic Distribution</h2>
+                        <div class="text-sm text-gray-500">top 5 locations</div>
+                    </div>
+                    <div class="relative" style="height: 300px;">
+                        <canvas id="geographicChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <span class="text-sm text-gray-500" id="total-locations">Total locations: -</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Insights Section -->
+            <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Purchase Intent Breakdown -->
+                <div class="chart-container rounded-2xl p-6 shadow-lg">
+                    <h2 class="text-xl font-bold text-gray-900 mb-6">Purchase Intent Breakdown</h2>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <div class="w-4 h-4 bg-green-500 rounded mr-2"></div>
+                                <span class="text-sm font-medium">High Interest (4-5)</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="text-lg font-bold text-gray-900" id="high-interest-count">-</span>
+                                <span class="text-sm text-gray-500 ml-2" id="high-interest-percent">(--%)</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <div class="w-4 h-4 bg-yellow-500 rounded mr-2"></div>
+                                <span class="text-sm font-medium">Neutral (3)</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="text-lg font-bold text-gray-900" id="neutral-interest-count">-</span>
+                                <span class="text-sm text-gray-500 ml-2" id="neutral-interest-percent">(--%)</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <div class="w-4 h-4 bg-red-500 rounded mr-2"></div>
+                                <span class="text-sm font-medium">Low Interest (1-2)</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="text-lg font-bold text-gray-900" id="low-interest-count">-</span>
+                                <span class="text-sm text-gray-500 ml-2" id="low-interest-percent">(--%)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Demographics Summary -->
+                <div class="chart-container rounded-2xl p-6 shadow-lg">
+                    <h2 class="text-xl font-bold text-gray-900 mb-6">Demographics Summary</h2>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-medium text-gray-600">Average Age</span>
+                            <span class="text-lg font-bold text-gray-900" id="avg-age">- years</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-medium text-gray-600">Gender Split</span>
+                            <span class="text-lg font-bold text-gray-900" id="gender-split">-</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-medium text-gray-600">Top Region</span>
+                            <span class="text-lg font-bold text-gray-900" id="top-region">-</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-medium text-gray-600">Education Level</span>
+                            <span class="text-lg font-bold text-gray-900" id="top-education">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Profiles List Section -->
+            <div class="mt-12">
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                    
+                    <!-- Section Header -->
+                    <div class="bg-gray-50 px-6 py-4 border-b">
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-2xl font-bold text-gray-900">Individual Profiles</h2>
+                            <div class="text-sm text-gray-500" id="profiles-count">Loading...</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Search and Filters Section -->
+                    <div class="p-6">
+                        
+                        <!-- Search Bar -->
+                        <div class="mb-6">
+                            <div class="relative">
+                                <input 
+                                    type="text" 
+                                    id="search-input"
+                                    placeholder="Search by name, location, or segment..."
+                                    class="w-full px-4 py-3 pl-10 pr-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                                >
+                                <div class="absolute left-3 top-1/2 transform -translate-y-1/2">
+                                    <span class="text-gray-400">🔍</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Filters and Table Container -->
+                        <div class="filters-container flex gap-6">
+                            
+                            <!-- Filters Sidebar -->
+                            <div class="filters-sidebar w-64 flex-shrink-0">
+                                <div class="bg-gray-50 rounded-lg p-4 space-y-4">
+                                    <h3 class="font-semibold text-gray-900 mb-4">Filters</h3>
+                                    
+                                    <!-- Gender Filter -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Gender</label>
+                                        <select id="gender-filter" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500">
+                                            <option value="">All</option>
+                                            <option value="M">Male</option>
+                                            <option value="F">Female</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <!-- Age Range Filter -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Age Range</label>
+                                        <div class="space-y-2">
+                                            <div class="flex justify-between text-xs text-gray-500">
+                                                <span id="min-age-label">18</span>
+                                                <span id="max-age-label">80</span>
+                                            </div>
+                                            <div class="flex space-x-2">
+                                                <input 
+                                                    type="range" 
+                                                    id="min-age-slider" 
+                                                    min="18" 
+                                                    max="80" 
+                                                    value="18"
+                                                    class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+                                                >
+                                                <input 
+                                                    type="range" 
+                                                    id="max-age-slider" 
+                                                    min="18" 
+                                                    max="80" 
+                                                    value="80"
+                                                    class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+                                                >
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Location Filter -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
+                                        <select id="location-filter" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500">
+                                            <option value="">All</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <!-- Segment Filter -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Segment</label>
+                                        <select id="segment-filter" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500">
+                                            <option value="">All</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <!-- Reset Button -->
+                                    <button 
+                                        onclick="resetFilters()" 
+                                        class="w-full btn-secondary text-white px-4 py-2 rounded-md text-sm font-medium transition-all duration-200 hover:shadow-md"
+                                    >
+                                        Reset Filters
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Table Container -->
+                            <div class="table-container flex-1">
+                                
+                                <!-- Table -->
+                                <div class="overflow-x-auto">
+                                    <table class="w-full">
+                                        <thead class="bg-gray-50">
+                                            <tr>
+                                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Profile Name</th>
+                                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Age</th>
+                                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Gender</th>
+                                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
+                                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Segment</th>
+                                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Purchase Intent</th>
+                                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="profiles-table-body" class="bg-white divide-y divide-gray-200">
+                                            <!-- Loading skeleton -->
+                                            <tr id="table-loading" class="animate-pulse">
+                                                <td class="px-4 py-4"><div class="h-4 bg-gray-300 rounded w-20"></div></td>
+                                                <td class="px-4 py-4"><div class="h-4 bg-gray-300 rounded w-12"></div></td>
+                                                <td class="px-4 py-4"><div class="h-4 bg-gray-300 rounded w-16"></div></td>
+                                                <td class="px-4 py-4"><div class="h-4 bg-gray-300 rounded w-24"></div></td>
+                                                <td class="px-4 py-4"><div class="h-4 bg-gray-300 rounded w-20"></div></td>
+                                                <td class="px-4 py-4"><div class="h-4 bg-gray-300 rounded w-12"></div></td>
+                                                <td class="px-4 py-4"><div class="h-6 bg-gray-300 rounded w-20"></div></td>
+                                            </tr>
+                                            <tr class="animate-pulse">
+                                                <td class="px-4 py-4"><div class="h-4 bg-gray-300 rounded w-20"></div></td>
+                                                <td class="px-4 py-4"><div class="h-4 bg-gray-300 rounded w-12"></div></td>
+                                                <td class="px-4 py-4"><div class="h-4 bg-gray-300 rounded w-16"></div></td>
+                                                <td class="px-4 py-4"><div class="h-4 bg-gray-300 rounded w-24"></div></td>
+                                                <td class="px-4 py-4"><div class="h-4 bg-gray-300 rounded w-20"></div></td>
+                                                <td class="px-4 py-4"><div class="h-4 bg-gray-300 rounded w-12"></div></td>
+                                                <td class="px-4 py-4"><div class="h-6 bg-gray-300 rounded w-20"></div></td>
+                                            </tr>
+                                            <tr class="animate-pulse">
+                                                <td class="px-4 py-4"><div class="h-4 bg-gray-300 rounded w-20"></div></td>
+                                                <td class="px-4 py-4"><div class="h-4 bg-gray-300 rounded w-12"></div></td>
+                                                <td class="px-4 py-4"><div class="h-4 bg-gray-300 rounded w-16"></div></td>
+                                                <td class="px-4 py-4"><div class="h-4 bg-gray-300 rounded w-24"></div></td>
+                                                <td class="px-4 py-4"><div class="h-4 bg-gray-300 rounded w-20"></div></td>
+                                                <td class="px-4 py-4"><div class="h-4 bg-gray-300 rounded w-12"></div></td>
+                                                <td class="px-4 py-4"><div class="h-6 bg-gray-300 rounded w-20"></div></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                                <!-- No Results Message -->
+                                <div id="no-results" class="hidden text-center py-12">
+                                    <div class="text-gray-400 text-lg mb-2">🔍</div>
+                                    <p class="text-gray-600">No profiles match your current filters</p>
+                                    <button onclick="resetFilters()" class="text-blue-600 hover:text-blue-700 text-sm mt-2 underline">
+                                        Clear filters to see all profiles
+                                    </button>
+                                </div>
+                                
+                                <!-- Pagination -->
+                                <div class="mt-6 flex items-center justify-between">
+                                    <div class="text-sm text-gray-700" id="pagination-info">
+                                        Showing <span id="showing-from">1</span> to <span id="showing-to">10</span> of <span id="total-results">0</span> results
+                                    </div>
+                                    <div class="flex space-x-2" id="pagination-controls">
+                                        <!-- Pagination buttons will be populated by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let studyData = null;
+        let segmentChart = null;
+        let geographicChart = null;
+        
+        // Profiles list variables
+        let allProfiles = [];
+        let filteredProfiles = [];
+        let currentPage = 1;
+        const profilesPerPage = 10;
+
+        // Initialize dashboard
+        async function initDashboard() {
+            try {
+                // Get study ID from URL parameters or current path
+                const urlParams = new URLSearchParams(window.location.search);
+                let studyId = urlParams.get('study');
+                
+                // If no study param, try to extract from URL path
+                if (!studyId) {
+                    const pathMatch = window.location.pathname.match(/\/studies\/([^\/]+)\/dashboard/);
+                    studyId = pathMatch ? pathMatch[1] : null;
+                }
+                
+                if (!studyId) {
+                    throw new Error('Study ID not found in URL');
+                }
+                
+                console.log('🎯 Loading dashboard overview for study:', studyId);
+                
+                // Load study data from sessionStorage or API
+                const studyDataKey = `study_${studyId}`;
+                const storedData = sessionStorage.getItem(studyDataKey);
+                
+                if (storedData) {
+                    studyData = JSON.parse(storedData);
+                } else {
+                    // Fetch from API if not in sessionStorage
+                    console.log('📡 Study data not in session, fetching from API...');
+                    const response = await fetch(`/api/studies/${studyId}`);
+                    
+                    if (!response.ok) {
+                        if (response.status === 404) {
+                            throw new Error('Study not found. The study may have been deleted or the ID is incorrect.');
+                        }
+                        throw new Error(`Failed to load study data: ${response.status}`);
+                    }
+                    
+                    studyData = await response.json();
+                    
+                    // Store in sessionStorage for future use
+                    sessionStorage.setItem(studyDataKey, JSON.stringify(studyData));
+                    console.log('💾 Study data fetched and cached in session');
+                }
+                console.log('📊 Study data loaded:', studyData);
+                
+                // Update UI with study info
+                updateStudyHeader();
+                
+                // Calculate and display KPIs
+                calculateKPIs();
+                
+                // Render charts
+                renderCharts();
+                
+                // Initialize profiles list
+                initializeProfilesList();
+                
+                // Hide dashboard loading spinner
+                const dashboardLoading = document.getElementById('dashboard-loading');
+                if (dashboardLoading) {
+                    dashboardLoading.style.display = 'none';
+                }
+                
+                console.log('✅ Dashboard overview initialized successfully');
+                
+            } catch (error) {
+                console.error('❌ Error initializing dashboard:', error);
+                showError(error.message);
+            }
+        }
+        
+        function updateStudyHeader() {
+            const timestamp = new Date(studyData.timestamp).toLocaleString();
+            
+            document.getElementById('study-title').textContent = `Study Dashboard Overview`;
+            document.getElementById('study-info').textContent = 
+                `Study completed: ${timestamp} | Study ID: ${studyData.studyId}`;
+        }
+        
+        function calculateKPIs() {
+            if (!studyData.reportData || !studyData.reportData.rawData) {
+                throw new Error('Raw data not available for KPI calculation');
+            }
+            
+            const rawData = studyData.reportData.rawData;
+            const reportData = studyData.reportData;
+            
+            // 1. Total Profiles
+            const totalProfiles = rawData.length;
+            document.getElementById('total-profiles').innerHTML = totalProfiles;
+            
+            // 2. Average Purchase Intent
+            let avgPurchaseIntent = 0;
+            if (reportData.purchase_intent_mean !== undefined) {
+                avgPurchaseIntent = reportData.purchase_intent_mean;
+            } else {
+                // Calculate from raw data
+                const ratings = rawData.map(profile => 
+                    parseFloat(profile.ssr_response?.expected_rating || profile.rating || 0)
+                );
+                avgPurchaseIntent = ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length;
+            }
+            document.getElementById('avg-purchase-intent').innerHTML = avgPurchaseIntent.toFixed(1);
+            
+            // 3. Top Segment
+            const segments = {};
+            rawData.forEach(profile => {
+                const segment = profile.ssr_response?.segment || profile.segment || 'Unknown';
+                segments[segment] = (segments[segment] || 0) + 1;
+            });
+            
+            const topSegment = Object.keys(segments).reduce((a, b) => 
+                segments[a] > segments[b] ? a : b, 'Unknown'
+            );
+            const topSegmentCount = segments[topSegment] || 0;
+            
+            document.getElementById('top-segment').innerHTML = topSegment;
+            document.getElementById('top-segment-count').innerHTML = `${topSegmentCount} profiles`;
+            
+            // 4. Geographic Coverage
+            const locations = new Set();
+            rawData.forEach(profile => {
+                const location = profile.demographics?.region || 
+                              profile.demographics?.location || 
+                              profile.demographics?.city || 'Unknown';
+                if (location && location !== 'Unknown') {
+                    locations.add(location);
+                }
+            });
+            
+            document.getElementById('geographic-coverage').innerHTML = locations.size;
+            
+            // Calculate additional demographics
+            calculateDemographics(rawData);
+            
+            // Calculate purchase intent breakdown
+            calculatePurchaseIntentBreakdown(rawData);
+        }
+        
+        function calculateDemographics(rawData) {
+            // Average age
+            const ages = rawData.map(profile => parseInt(profile.demographics?.age || 0)).filter(age => age > 0);
+            const avgAge = ages.length > 0 ? (ages.reduce((sum, age) => sum + age, 0) / ages.length).toFixed(0) : 'N/A';
+            document.getElementById('avg-age').textContent = avgAge + (avgAge !== 'N/A' ? ' years' : '');
+            
+            // Gender split
+            const genders = {};
+            rawData.forEach(profile => {
+                const gender = profile.demographics?.gender || 'Unknown';
+                genders[gender] = (genders[gender] || 0) + 1;
+            });
+            
+            const maleCount = genders['M'] || genders['Male'] || 0;
+            const femaleCount = genders['F'] || genders['Female'] || 0;
+            const total = maleCount + femaleCount;
+            
+            if (total > 0) {
+                const malePercent = ((maleCount / total) * 100).toFixed(0);
+                const femalePercent = ((femaleCount / total) * 100).toFixed(0);
+                document.getElementById('gender-split').textContent = `${malePercent}% M, ${femalePercent}% F`;
+            } else {
+                document.getElementById('gender-split').textContent = 'N/A';
+            }
+            
+            // Top region
+            const regions = {};
+            rawData.forEach(profile => {
+                const region = profile.demographics?.region || profile.demographics?.location || 'Unknown';
+                regions[region] = (regions[region] || 0) + 1;
+            });
+            
+            const topRegion = Object.keys(regions).reduce((a, b) => 
+                regions[a] > regions[b] ? a : b, 'Unknown'
+            );
+            document.getElementById('top-region').textContent = topRegion;
+            
+            // Top education level
+            const education = {};
+            rawData.forEach(profile => {
+                const edu = profile.demographics?.education || 'Unknown';
+                education[edu] = (education[edu] || 0) + 1;
+            });
+            
+            const topEducation = Object.keys(education).reduce((a, b) => 
+                education[a] > education[b] ? a : b, 'Unknown'
+            );
+            document.getElementById('top-education').textContent = topEducation;
+        }
+        
+        function calculatePurchaseIntentBreakdown(rawData) {
+            let highCount = 0, neutralCount = 0, lowCount = 0;
+            
+            rawData.forEach(profile => {
+                const rating = parseFloat(profile.ssr_response?.expected_rating || profile.rating || 0);
+                if (rating >= 4) highCount++;
+                else if (rating === 3) neutralCount++;
+                else if (rating >= 1) lowCount++;
+            });
+            
+            const total = rawData.length;
+            
+            document.getElementById('high-interest-count').textContent = highCount;
+            document.getElementById('high-interest-percent').textContent = `(${((highCount / total) * 100).toFixed(0)}%)`;
+            
+            document.getElementById('neutral-interest-count').textContent = neutralCount;
+            document.getElementById('neutral-interest-percent').textContent = `(${((neutralCount / total) * 100).toFixed(0)}%)`;
+            
+            document.getElementById('low-interest-count').textContent = lowCount;
+            document.getElementById('low-interest-percent').textContent = `(${((lowCount / total) * 100).toFixed(0)}%)`;
+        }
+        
+        function renderCharts() {
+            renderSegmentChart();
+            renderGeographicChart();
+        }
+        
+        function renderSegmentChart() {
+            const rawData = studyData.reportData.rawData;
+            const segments = {};
+            
+            rawData.forEach(profile => {
+                const segment = profile.ssr_response?.segment || profile.segment || 'Unknown';
+                segments[segment] = (segments[segment] || 0) + 1;
+            });
+            
+            const labels = Object.keys(segments);
+            const data = Object.values(segments);
+            const colors = [
+                '#4F46E5', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6',
+                '#06B6D4', '#84CC16', '#F97316', '#EC4899', '#6B7280'
+            ];
+            
+            const ctx = document.getElementById('segmentChart').getContext('2d');
+            segmentChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors.slice(0, labels.length),
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((context.raw / total) * 100).toFixed(1);
+                                    return `${context.label}: ${context.raw} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Create custom legend
+            const legendContainer = document.getElementById('segment-legend');
+            legendContainer.innerHTML = labels.map((label, index) => 
+                `<div class="flex items-center mr-4 mb-2">
+                    <div class="w-3 h-3 rounded-full mr-2" style="background-color: ${colors[index]}"></div>
+                    <span class="text-sm font-medium">${label} (${data[index]})</span>
+                </div>`
+            ).join('');
+        }
+        
+        function renderGeographicChart() {
+            const rawData = studyData.reportData.rawData;
+            const locations = {};
+            
+            rawData.forEach(profile => {
+                const location = profile.demographics?.region || 
+                              profile.demographics?.location || 
+                              profile.demographics?.city || 'Unknown';
+                if (location && location !== 'Unknown') {
+                    locations[location] = (locations[location] || 0) + 1;
+                }
+            });
+            
+            // Get top 5 locations
+            const sortedLocations = Object.entries(locations)
+                .sort(([,a], [,b]) => b - a)
+                .slice(0, 5);
+            
+            const labels = sortedLocations.map(([location]) => location);
+            const data = sortedLocations.map(([, count]) => count);
+            
+            const ctx = document.getElementById('geographicChart').getContext('2d');
+            geographicChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Profiles',
+                        data: data,
+                        backgroundColor: '#4F46E5',
+                        borderColor: '#3730A3',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                maxRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Update total locations count
+            document.getElementById('total-locations').textContent = 
+                `Total locations: ${Object.keys(locations).length}`;
+        }
+        
+        // ================================
+        // PROFILES LIST FUNCTIONALITY
+        // ================================
+        
+        function initializeProfilesList() {
+            if (!studyData.reportData || !studyData.reportData.rawData) {
+                console.error('No profile data available for list');
+                return;
+            }
+            
+            // Process raw data into profiles list format
+            allProfiles = studyData.reportData.rawData.map((profile, index) => ({
+                id: profile.respondent_id || `R${String(index + 1).padStart(3, '0')}`,
+                name: `Profile ${profile.respondent_id || `R${String(index + 1).padStart(3, '0')}`}`,
+                age: parseInt(profile.demographics?.age || 0) || 'N/A',
+                gender: profile.demographics?.gender || 'N/A',
+                location: profile.demographics?.region || profile.demographics?.location || profile.demographics?.city || 'N/A',
+                segment: profile.ssr_response?.segment || profile.segment || 'Unknown',
+                purchaseIntent: parseFloat(profile.ssr_response?.expected_rating || profile.rating || 0),
+                response: profile.ssr_response?.textual_response || profile.textual_response || 'No response available',
+                rawData: profile
+            }));
+            
+            filteredProfiles = [...allProfiles];
+            
+            // Setup filter options
+            setupFilterOptions();
+            
+            // Setup event listeners
+            setupEventListeners();
+            
+            // Initial render
+            renderProfilesList();
+            
+            console.log(`✅ Profiles list initialized with ${allProfiles.length} profiles`);
+        }
+        
+        function setupFilterOptions() {
+            // Get unique locations
+            const locations = [...new Set(allProfiles.map(p => p.location).filter(l => l !== 'N/A'))].sort();
+            const locationFilter = document.getElementById('location-filter');
+            locations.forEach(location => {
+                const option = document.createElement('option');
+                option.value = location;
+                option.textContent = location;
+                locationFilter.appendChild(option);
+            });
+            
+            // Get unique segments
+            const segments = [...new Set(allProfiles.map(p => p.segment).filter(s => s !== 'Unknown'))].sort();
+            const segmentFilter = document.getElementById('segment-filter');
+            segments.forEach(segment => {
+                const option = document.createElement('option');
+                option.value = segment;
+                option.textContent = segment;
+                segmentFilter.appendChild(option);
+            });
+            
+            // Set age slider ranges based on actual data
+            const ages = allProfiles.map(p => p.age).filter(age => age !== 'N/A' && age > 0);
+            if (ages.length > 0) {
+                const minAge = Math.min(...ages);
+                const maxAge = Math.max(...ages);
+                
+                document.getElementById('min-age-slider').min = minAge;
+                document.getElementById('min-age-slider').max = maxAge;
+                document.getElementById('min-age-slider').value = minAge;
+                
+                document.getElementById('max-age-slider').min = minAge;
+                document.getElementById('max-age-slider').max = maxAge;
+                document.getElementById('max-age-slider').value = maxAge;
+                
+                document.getElementById('min-age-label').textContent = minAge;
+                document.getElementById('max-age-label').textContent = maxAge;
+            }
+        }
+        
+        function setupEventListeners() {
+            // Search input
+            document.getElementById('search-input').addEventListener('input', debounce(applyFiltersAndSearch, 300));
+            
+            // Filter dropdowns
+            document.getElementById('gender-filter').addEventListener('change', applyFiltersAndSearch);
+            document.getElementById('location-filter').addEventListener('change', applyFiltersAndSearch);
+            document.getElementById('segment-filter').addEventListener('change', applyFiltersAndSearch);
+            
+            // Age range sliders
+            document.getElementById('min-age-slider').addEventListener('input', function() {
+                const minAge = parseInt(this.value);
+                const maxAge = parseInt(document.getElementById('max-age-slider').value);
+                
+                if (minAge >= maxAge) {
+                    this.value = maxAge - 1;
+                }
+                
+                document.getElementById('min-age-label').textContent = this.value;
+                applyFiltersAndSearch();
+            });
+            
+            document.getElementById('max-age-slider').addEventListener('input', function() {
+                const minAge = parseInt(document.getElementById('min-age-slider').value);
+                const maxAge = parseInt(this.value);
+                
+                if (maxAge <= minAge) {
+                    this.value = minAge + 1;
+                }
+                
+                document.getElementById('max-age-label').textContent = this.value;
+                applyFiltersAndSearch();
+            });
+        }
+        
+        function applyFiltersAndSearch() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase().trim();
+            const genderFilter = document.getElementById('gender-filter').value;
+            const locationFilter = document.getElementById('location-filter').value;
+            const segmentFilter = document.getElementById('segment-filter').value;
+            const minAge = parseInt(document.getElementById('min-age-slider').value);
+            const maxAge = parseInt(document.getElementById('max-age-slider').value);
+            
+            filteredProfiles = allProfiles.filter(profile => {
+                // Search filter
+                if (searchTerm) {
+                    const searchableText = `${profile.name} ${profile.location} ${profile.segment}`.toLowerCase();
+                    if (!searchableText.includes(searchTerm)) {
+                        return false;
+                    }
+                }
+                
+                // Gender filter
+                if (genderFilter && profile.gender !== genderFilter) {
+                    return false;
+                }
+                
+                // Location filter
+                if (locationFilter && profile.location !== locationFilter) {
+                    return false;
+                }
+                
+                // Segment filter
+                if (segmentFilter && profile.segment !== segmentFilter) {
+                    return false;
+                }
+                
+                // Age range filter
+                if (profile.age !== 'N/A' && (profile.age < minAge || profile.age > maxAge)) {
+                    return false;
+                }
+                
+                return true;
+            });
+            
+            // Reset to page 1 after filtering
+            currentPage = 1;
+            
+            // Render updated list
+            renderProfilesList();
+        }
+        
+        function renderProfilesList() {
+            const tableBody = document.getElementById('profiles-table-body');
+            const noResultsDiv = document.getElementById('no-results');
+            const profilesCount = document.getElementById('profiles-count');
+            const tableLoading = document.getElementById('table-loading');
+            
+            // Hide skeleton loading
+            if (tableLoading) {
+                tableLoading.style.display = 'none';
+            }
+            
+            // Update count
+            profilesCount.textContent = `${filteredProfiles.length} profile${filteredProfiles.length !== 1 ? 's' : ''}`;
+            
+            if (filteredProfiles.length === 0) {
+                tableBody.innerHTML = '';
+                noResultsDiv.classList.remove('hidden');
+                document.getElementById('pagination-controls').innerHTML = '';
+                document.getElementById('pagination-info').innerHTML = 'No results found';
+                return;
+            }
+            
+            noResultsDiv.classList.add('hidden');
+            
+            // Calculate pagination
+            const totalPages = Math.ceil(filteredProfiles.length / profilesPerPage);
+            const startIndex = (currentPage - 1) * profilesPerPage;
+            const endIndex = Math.min(startIndex + profilesPerPage, filteredProfiles.length);
+            const pageProfiles = filteredProfiles.slice(startIndex, endIndex);
+            
+            // Render table rows
+            tableBody.innerHTML = pageProfiles.map(profile => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 text-sm font-medium text-gray-900">${profile.name}</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">${profile.age}</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">${profile.gender === 'M' ? 'Male' : profile.gender === 'F' ? 'Female' : profile.gender}</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">${profile.location}</td>
+                    <td class="px-4 py-3 text-sm text-gray-600">${profile.segment}</td>
+                    <td class="px-4 py-3 text-sm">
+                        <span class="px-2 py-1 rounded-full text-xs font-medium ${getPurchaseIntentBadgeClass(profile.purchaseIntent)}">
+                            ${profile.purchaseIntent.toFixed(1)}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-sm">
+                        <button 
+                            onclick="viewProfileDetails('${profile.id}')" 
+                            class="btn-primary text-white px-3 py-1 rounded text-xs font-medium transition-all duration-200 hover:shadow-md transform hover:-translate-y-0.5"
+                        >
+                            View Details
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // Update pagination info
+            document.getElementById('showing-from').textContent = startIndex + 1;
+            document.getElementById('showing-to').textContent = endIndex;
+            document.getElementById('total-results').textContent = filteredProfiles.length;
+            
+            // Render pagination controls
+            renderPagination(totalPages);
+        }
+        
+        function getPurchaseIntentBadgeClass(score) {
+            const numScore = parseFloat(score || 0);
+            if (numScore < 2.5) return 'intent-badge-low';
+            if (numScore <= 3.5) return 'intent-badge-medium';
+            return 'intent-badge-high';
+        }
+        
+        function renderPagination(totalPages) {
+            const paginationControls = document.getElementById('pagination-controls');
+            
+            if (totalPages <= 1) {
+                paginationControls.innerHTML = '';
+                return;
+            }
+            
+            let paginationHTML = '';
+            
+            // Previous button
+            paginationHTML += `
+                <button 
+                    onclick="changePage(${currentPage - 1})" 
+                    class="pagination-btn ${currentPage === 1 ? 'opacity-50 cursor-not-allowed' : ''}"
+                    ${currentPage === 1 ? 'disabled' : ''}
+                >
+                    ← Previous
+                </button>
+            `;
+            
+            // Page numbers
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(totalPages, currentPage + 2);
+            
+            if (startPage > 1) {
+                paginationHTML += `<button onclick="changePage(1)" class="pagination-btn">1</button>`;
+                if (startPage > 2) {
+                    paginationHTML += `<span class="px-2 text-gray-500">...</span>`;
+                }
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                paginationHTML += `
+                    <button 
+                        onclick="changePage(${i})" 
+                        class="pagination-btn ${i === currentPage ? 'active' : ''}"
+                    >
+                        ${i}
+                    </button>
+                `;
+            }
+            
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    paginationHTML += `<span class="px-2 text-gray-500">...</span>`;
+                }
+                paginationHTML += `<button onclick="changePage(${totalPages})" class="pagination-btn">${totalPages}</button>`;
+            }
+            
+            // Next button
+            paginationHTML += `
+                <button 
+                    onclick="changePage(${currentPage + 1})" 
+                    class="pagination-btn ${currentPage === totalPages ? 'opacity-50 cursor-not-allowed' : ''}"
+                    ${currentPage === totalPages ? 'disabled' : ''}
+                >
+                    Next →
+                </button>
+            `;
+            
+            paginationControls.innerHTML = paginationHTML;
+        }
+        
+        function changePage(page) {
+            const totalPages = Math.ceil(filteredProfiles.length / profilesPerPage);
+            if (page < 1 || page > totalPages) return;
+            
+            currentPage = page;
+            renderProfilesList();
+        }
+        
+        function resetFilters() {
+            // Clear search
+            document.getElementById('search-input').value = '';
+            
+            // Reset dropdowns
+            document.getElementById('gender-filter').value = '';
+            document.getElementById('location-filter').value = '';
+            document.getElementById('segment-filter').value = '';
+            
+            // Reset age sliders
+            const ages = allProfiles.map(p => p.age).filter(age => age !== 'N/A' && age > 0);
+            if (ages.length > 0) {
+                const minAge = Math.min(...ages);
+                const maxAge = Math.max(...ages);
+                
+                document.getElementById('min-age-slider').value = minAge;
+                document.getElementById('max-age-slider').value = maxAge;
+                document.getElementById('min-age-label').textContent = minAge;
+                document.getElementById('max-age-label').textContent = maxAge;
+            }
+            
+            // Apply filters (which will show all profiles)
+            applyFiltersAndSearch();
+        }
+        
+        function viewProfileDetails(profileId) {
+            const profile = allProfiles.find(p => p.id === profileId);
+            if (!profile) {
+                alert('Profile not found');
+                return;
+            }
+            
+            // Get study ID from URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            let studyId = urlParams.get('study');
+            
+            if (!studyId) {
+                const pathMatch = window.location.pathname.match(/\/studies\/([^\/]+)\/dashboard/);
+                studyId = pathMatch ? pathMatch[1] : null;
+            }
+            
+            if (!studyId) {
+                alert('Study ID not available');
+                return;
+            }
+            
+            // Navigate to profile details page
+            const profileUrl = `profile-details.html?study=${studyId}&profile=${profileId}`;
+            console.log('👤 Opening profile details:', profileUrl);
+            
+            const newWindow = window.open(
+                profileUrl, 
+                '_blank',
+                'width=1400,height=900,scrollbars=yes,resizable=yes'
+            );
+            
+            if (!newWindow) {
+                alert('Popup blocked. Please allow popups and try again.');
+            }
+        }
+        
+        // Utility function for debouncing search input
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+        
+        function openDetailedView() {
+            if (!studyData) {
+                alert('Study data not available');
+                return;
+            }
+            
+            // Get study ID from URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            let studyId = urlParams.get('study');
+            
+            if (!studyId) {
+                const pathMatch = window.location.pathname.match(/\/studies\/([^\/]+)\/dashboard/);
+                studyId = pathMatch ? pathMatch[1] : null;
+            }
+            
+            if (!studyId) {
+                alert('Study ID not available');
+                return;
+            }
+            
+            // Open detailed dashboard in new window
+            const newWindow = window.open(
+                `dashboard.html?study=${studyId}`, 
+                '_blank',
+                'width=1400,height=900,scrollbars=yes,resizable=yes'
+            );
+            
+            if (!newWindow) {
+                alert('Popup blocked. Please allow popups and try again.');
+            }
+        }
+        
+        function exportStudyCSV() {
+            if (!studyData.reportData || !studyData.reportData.rawData) {
+                alert('No data available for export');
+                return;
+            }
+            
+            const rawData = studyData.reportData.rawData;
+            
+            // Create CSV content
+            const headers = [
+                'Profile ID',
+                'Age',
+                'Gender', 
+                'Region',
+                'Income Level',
+                'Education',
+                'Purchase Intent',
+                'Segment',
+                'Response'
+            ];
+            
+            const csvContent = [
+                headers.join(','),
+                ...rawData.map(profile => [
+                    `"${profile.respondent_id || 'N/A'}"`,
+                    `"${profile.demographics?.age || 'N/A'}"`,
+                    `"${profile.demographics?.gender || 'N/A'}"`,
+                    `"${profile.demographics?.region || profile.demographics?.location || 'N/A'}"`,
+                    `"${profile.demographics?.income_level || profile.demographics?.income || 'N/A'}"`,
+                    `"${profile.demographics?.education || 'N/A'}"`,
+                    `"${profile.ssr_response?.expected_rating || profile.rating || 'N/A'}"`,
+                    `"${profile.ssr_response?.segment || profile.segment || 'N/A'}"`,
+                    `"${(profile.ssr_response?.textual_response || profile.textual_response || 'N/A').replace(/"/g, '""')}"`
+                ].join(','))
+            ].join('\n');
+            
+            // Download file
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `study_${studyData.studyId}_overview_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+            window.URL.revokeObjectURL(url);
+            
+            console.log('📊 CSV export completed');
+        }
+        
+        function showError(message) {
+            document.body.innerHTML = `
+                <div class="min-h-screen flex items-center justify-center">
+                    <div class="bg-white rounded-2xl p-8 shadow-lg max-w-md">
+                        <div class="text-center">
+                            <div class="text-red-500 text-4xl mb-4">⚠️</div>
+                            <h2 class="text-xl font-bold text-gray-900 mb-4">Dashboard Error</h2>
+                            <p class="text-gray-600 mb-6">${message}</p>
+                            <button onclick="window.close()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg">
+                                Close Window
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Initialize when page loads
+        window.addEventListener('load', initDashboard);
+        
+        // Cleanup charts when page unloads
+        window.addEventListener('beforeunload', () => {
+            if (segmentChart) segmentChart.destroy();
+            if (geographicChart) geographicChart.destroy();
+        });
+    </script>
+</body>
+</html>

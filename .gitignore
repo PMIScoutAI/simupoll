@@ -1,0 +1,12 @@
+node_modules/
+.claude/
+.env
+downloads/*.xlsx
+downloads/*.csv
+database/simupoll.db
+database/simupoll.db-shm
+database/simupoll.db-wal
+*.log
+.DS_Store
+Thumbs.db
+docs/plans/
