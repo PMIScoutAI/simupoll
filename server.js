@@ -1515,29 +1515,6 @@ app.get('/api/info', (req, res) => {
   });
 });
 
-// Middleware per rotte non trovate
-app.use((req, res) => {
-  res.status(404).json({
-    error: 'Endpoint non trovato',
-    available_endpoints: [
-      '/api/simulate', 
-      '/api/health', 
-      '/api/info',
-      '/api/cache/stats',
-      '/api/cache/cleanup'
-    ]
-  });
-});
-
-// Gestione errori globali
-app.use((error, req, res, next) => {
-  console.error('❌ Errore non gestito:', error);
-  res.status(error.status || 500).json({
-    error: error.status === 403 ? 'Origin non autorizzata da CORS' : 'Errore interno del server',
-    ...(error.status ? {} : { message: error.message })
-  });
-});
-
 // Inizializzazione database
 async function initializeDatabase() {
   try {
@@ -1621,6 +1598,31 @@ app.get('/api/studies', async (req, res) => {
       error: error.message
     });
   }
+});
+
+// Keep these handlers after every application route so valid endpoints are
+// never intercepted by the fallback middleware.
+app.use((req, res) => {
+  res.status(404).json({
+    error: 'Endpoint non trovato',
+    available_endpoints: [
+      '/api/simulate',
+      '/api/health',
+      '/api/info',
+      '/api/cache/stats',
+      '/api/cache/cleanup',
+      '/api/studies',
+      '/api/studies/:studyId'
+    ]
+  });
+});
+
+app.use((error, req, res, next) => {
+  console.error('❌ Errore non gestito:', error);
+  res.status(error.status || 500).json({
+    error: error.status === 403 ? 'Origin non autorizzata da CORS' : 'Errore interno del server',
+    ...(error.status ? {} : { message: error.message })
+  });
 });
 
 // Avvio server

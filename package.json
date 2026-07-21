@@ -18,7 +18,7 @@
     "market-research",
     "synthetic-data"
   ],
-  "author": "SimuPoll AI",
+  "author": "PMIScoutAI",
   "license": "MIT",
   "dependencies": {
     "cors": "^2.8.5",
