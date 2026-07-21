@@ -1,19 +1,25 @@
 # SimuPoll — AI-Powered Synthetic Survey Simulator
 
-> **Test your product with hundreds of AI consumers — in minutes, not weeks.**
+> **An experimental tool to explore hypotheses, segments and possible reactions — fast.**
 
-SimuPoll generates synthetic consumer personas using real demographic data and simulates their honest reactions to your product. Get quantitative ratings and qualitative insights without recruiting a single real participant.
+SimuPoll is an experimental tool that generates synthetic consumer personas from real demographic distributions and uses a language model to simulate how such personas *might* react to a product. It produces quantitative ratings and qualitative insights to help you explore ideas early.
+
+**What SimuPoll is not:** the responses are simulations produced by a single language model, **not** observations of real, independent consumers. SimuPoll does **not** replace real surveys, focus groups, or validation with actual customers. Treat its output as a directional exploration of hypotheses, not as statistically representative market evidence.
 
 ---
 
 ## Why SimuPoll?
 
-| Traditional Survey | SimuPoll AI |
-|---|---|
-| 2–4 weeks recruitment | Results in 10 minutes |
-| €5,000–€50,000 cost | Cost of a few API calls |
-| 200–400 respondents | Configurable N (10–500+) |
-| Biased self-selection | Statistically distributed sample |
+SimuPoll is meant to sit *before* real research, not to replace it. Where a traditional survey costs weeks and thousands of euros, SimuPoll lets you sketch and pressure-test ideas in minutes for the cost of a few API calls — so you can decide what is actually worth researching for real.
+
+| | Traditional Survey | SimuPoll |
+|---|---|---|
+| Time | 2–4 weeks recruitment | Minutes |
+| Cost | €5,000–€50,000 | Cost of a few API calls |
+| Sample | 200–400 real respondents | Configurable N (10–500+) synthetic personas |
+| Nature of data | Real, independent human responses | Model-generated simulations, not real people |
+
+Use SimuPoll to narrow down hypotheses and segments quickly, then validate the promising ones with real respondents.
 
 ---
 
@@ -29,11 +35,11 @@ SimuPoll generates synthetic consumer personas using real demographic data and s
 
 ## Features
 
-- Synthetic personas with ISTAT 2025 demographic distributions (Italy)
+- Synthetic personas built on public demographic distributions (see [SOURCES.md](SOURCES.md))
 - SSR (Semantic Similarity Rating) algorithm for quantitative ratings
 - **Population Universe** visualizations: age, gender, income, geography
 - Interactive geographic maps (D3.js) for Italy, UK, USA, France, Germany
-- Excel export with full persona data
+- CSV export with full persona data
 - Bilingual UI (Italian / English)
 - SQLite caching for persona reuse across studies
 
@@ -48,7 +54,7 @@ SimuPoll generates synthetic consumer personas using real demographic data and s
 ### Installation
 
 ```bash
-git clone https://github.com/your-username/simupoll.git
+git clone https://github.com/PMIScoutAI/simupoll.git
 cd simupoll
 npm install
 cp .env.example .env
@@ -57,6 +63,8 @@ npm start
 ```
 
 Open [http://localhost:3000](http://localhost:3000)
+
+> **On cost:** SimuPoll is free and open source (MIT). It is **not** free to run — every simulation calls the OpenAI API, and those API costs are billed to you by OpenAI. Set `MAX_SIMULATIONS` and the rate limit to keep spend under control.
 
 ---
 
@@ -90,10 +98,16 @@ Open [http://localhost:3000](http://localhost:3000)
 
 - **Backend:** Node.js, Express.js, OpenAI API, SQLite3
 - **Frontend:** Vanilla JS, Tailwind CSS, Chart.js, D3.js
-- **Exports:** ExcelJS
+- **Exports:** CSV (generated client-side, no external library)
+
+---
+
+## Data Sources
+
+Demographic distributions used to generate personas are documented in [SOURCES.md](SOURCES.md), including year, provider, link and license where available.
 
 ---
 
 ## License
 
-MIT — see [LICENSE](LICENSE)
+MIT — Copyright (c) 2026 PMIScoutAI. See [LICENSE](LICENSE).
